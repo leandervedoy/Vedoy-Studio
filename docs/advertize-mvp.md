@@ -10,7 +10,7 @@ Status: **MVP under gjennomgang. Ikke fakturerbar annonsetjeneste.**
 - Signert klikk-redirect: `GET /api/advertize/click?t=<token>`; ikke en åpen redirect.
 - Frivillig, aggregert Statistics: `POST /api/advertize/voluntary`, eksplisitt `consent: true`.
 - Studio-forsiden har husannonse + frivillig statistikkprompt. Sent-integrasjonen ligger i separat PR.
-- To aktive husannonser er lagt inn i databasen.
+- Tidligere dokumentasjon registrerte to aktive husannonser. Live kampanjestatus må verifiseres i databasen.
 
 ## Forutsetninger før publisering
 
@@ -54,3 +54,12 @@ npm run build
 ```
 
 GitHub Actions `Verify Vedoy Advertize MVP` kjører disse kontrollene automatisk.
+
+## Intern kampanjestyring og annonsefordeling
+
+- Før utrulling, kjør `data/advertize-distribution.sql` mot riktig eksisterende Vedoy-database. Migreringen legger til internandel per plassering (30 % som standard), kampanjevekt (1–100) og arkiveringstidspunkt. Ingen historiske data slettes. Bekreft RLS og eksisterende service-role-tilgang etter migrering.
+- Bruk `/studio/advertize` med Vedoy-eier-sesjon. Opprett/rediger utkast, aktiver, pause, arkiver eller gjenopprett som utkast. Endring av annonseinnhold krever ny aktivering. Arkivering beholder historiske målinger.
+- Fordelingen er en sannsynlighet per kvalifisert annonseforespørsel, ikke en garantert kvote. I hver kilde er sannsynligheten proporsjonal med kampanjevekt. Ved tom kilde brukes den andre tilgjengelige kilden; begge tomme gir ingen annonse. Av/på-status for nettsted og plassering, aktiv kampanje, tidsvindu og arkivstatus respekteres.
+- Ekstern annonselevering er **deaktivert i koden**, også når målandelen er større enn null. Ingen leverandørintegrasjon eller betalt annonseopprettelse er innført. Før den sperren endres, må leverandør, godkjenning, leverings-RPC (inkludert ekstern kilde), fakturering og trafikkvalidering ferdigstilles og testes. Ikke endre sperren bare for å oppnå målandelen.
+- Dashbordet viser målandel, forventet andel ut fra nåværende tilgjengelighet, og registrerte forespørsler fordelt per kilde de siste 30 UTC-dagene. Det er ingen verifiserte visninger eller garanti om inntekt. Ved databasefeil vises utilgjengelige data fremfor å late som om det ikke er trafikk.
+- Enhetstest (Node 24): `node --test tests/advertize-allocation.test.mjs`. Etter migrering: test aktiv/pauset/arkivert kampanje, klikk etter arkivering, eierbeskyttet POST/PATCH, fordeling 0/30/100, og sjekk at eksterne kampanjer ikke leveres. Verifiser migrering og integrasjon i isolert miljø før produksjon.
