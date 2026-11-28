@@ -4,7 +4,7 @@ import { approvedFrameAncestors, deliveryId, eligibleCampaign, escapeHtml, recor
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
 
-const blank=()=>new NextResponse("",{status:204,headers:{"Cache-Control":"no-store"}});
+const blank=()=>new NextResponse(null,{status:204,headers:{"Cache-Control":"no-store"}});
 export async function GET(request:Request){
  const url=new URL(request.url);
  const slot=url.searchParams.get("slot")||"";

@@ -1,11 +1,15 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { privilegedSupabase } from "@/lib/vedoy-manager";
+import { allocateCampaign, DEFAULT_HOUSE_SHARE } from "@/lib/advertize-allocation";
+
+// External inventory stays disabled until moderation, billing and delivery verification are ready.
+export const EXTERNAL_INVENTORY_ENABLED = false;
 
 export const ADVERTIZE_ORIGIN = "https://www.vedoystudio.no";
 
 type AdSite = {slug:string; allowed_origins:string[]; enabled:boolean};
-type AdSlot = {key:string;site_slug:string;enabled:boolean};
-export type AdCampaign = {id:string;slot_key:string;advertiser:string;headline:string;body:string;destination_url:string;status:string;house:boolean;starts_at:string;ends_at:string|null};
+type AdSlot = {key:string;site_slug:string;enabled:boolean;house_share_percent:number};
+export type AdCampaign = {id:string;slot_key:string;advertiser:string;headline:string;body:string;destination_url:string;status:string;house:boolean;starts_at:string;ends_at:string|null;weight:number;archived_at:string|null};
 const SLOT_PATTERN = /^[a-z0-9-]{2,70}$/;
 export const STAT_GROUPS = ["home","marketing","sent","news"] as const;
 export const STAT_METRICS = ["page_view","cta_click"] as const;
@@ -49,25 +53,34 @@ export function verifyClick(token:string):{id:string;slot:string;delivery:string
 export async function eligibleCampaign(slotKey:string):Promise<{campaign:AdCampaign;site:AdSite}|null>{
   if(!SLOT_PATTERN.test(slotKey))return null;
   const supabase=privilegedSupabase();
-  const {data:slot,error:slotError}=await supabase.from("advertize_slots").select("key,site_slug,enabled").eq("key",slotKey).maybeSingle();
+  const {data:slot,error:slotError}=await supabase.from("advertize_slots").select("key,site_slug,enabled,house_share_percent").eq("key",slotKey).maybeSingle();
   if(slotError||!slot?.enabled)return null;
   const {data:site,error:siteError}=await supabase.from("advertize_sites").select("slug,allowed_origins,enabled").eq("slug",(slot as AdSlot).site_slug).maybeSingle();
   if(siteError||!site?.enabled)return null;
   const now=new Date().toISOString();
-  const {data,error}=await supabase.from("advertize_campaigns").select("*")
-    .eq("slot_key",slotKey).eq("status","active").eq("house",true)
-    .lte("starts_at",now).or("ends_at.is.null,ends_at.gt."+now)
-    .order("created_at",{ascending:true}).limit(10);
-  if(error||!data?.length)return null;
-  const index=Math.floor(Date.now()/60000)%data.length;
-  return {campaign:data[index] as AdCampaign,site:site as AdSite};
+  const candidates:AdCampaign[]=[];
+  const pageSize=200;
+  // Stable pagination avoids silently excluding older or lower-priority campaigns.
+  for(let offset=0;;offset+=pageSize){
+    let query=supabase.from("advertize_campaigns").select("*")
+      .eq("slot_key",slotKey).eq("status","active").is("archived_at",null)
+      .lte("starts_at",now).or("ends_at.is.null,ends_at.gt."+now)
+      .order("id",{ascending:true}).range(offset,offset+pageSize-1);
+    if(!EXTERNAL_INVENTORY_ENABLED)query=query.eq("house",true);
+    const {data,error}=await query;
+    if(error)return null;
+    candidates.push(...(data||[]) as AdCampaign[]);
+    if(!data||data.length<pageSize)break;
+  }
+  const campaign=allocateCampaign(candidates,(slot as AdSlot).house_share_percent??DEFAULT_HOUSE_SHARE,EXTERNAL_INVENTORY_ENABLED);
+  return campaign?{campaign,site:site as AdSite}:null;
 }
 export async function activeCampaignById(id:string,slot:string):Promise<AdCampaign|null>{
  if(!/^[0-9a-f-]{36}$/i.test(id)||!SLOT_PATTERN.test(slot))return null;
  const selected=privilegedSupabase();
  const {data,error}=await selected.from("advertize_campaigns").select("*")
-   .eq("id",id).eq("slot_key",slot).eq("status","active").eq("house",true).maybeSingle();
- if(error||!data)return null;
+   .eq("id",id).eq("slot_key",slot).eq("status","active").is("archived_at",null).maybeSingle();
+ if(error||!data||(!data.house&&!EXTERNAL_INVENTORY_ENABLED))return null;
  const now=Date.now();
  if(new Date(data.starts_at).getTime()>now||
    (data.ends_at&&new Date(data.ends_at).getTime()<=now))return null;
