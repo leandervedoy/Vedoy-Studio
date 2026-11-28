@@ -9,11 +9,11 @@ const control={padding:"10px 12px",border:"1px solid #dce5dc",borderRadius:10,wi
 const panel={background:"white",color:"#173e2c",border:"1px solid #e0e9e0",borderRadius:18,padding:22} as const;
 const button={padding:"9px 12px",border:"1px solid #dce6dc",borderRadius:8,background:"#f6faf7",color:"#173e2c",fontWeight:650,cursor:"pointer"} as const;
 const number=(n:number)=>n.toLocaleString("nb-NO");
-const label=(s:string)=>({active:"Aktiv",paused:"Pauset",draft:"Utkast"}[s]||s);
+const label=(s:string)=>s==="active"?"Aktiv":s==="paused"?"Pauset":s==="draft"?"Utkast":s;
 function isEligible(c:Campaign,slot:Slot|undefined,now:number){
  return c.status==="active"&&!c.archived_at&&Boolean(slot?.enabled&&slot?.siteEnabled)&&Date.parse(c.starts_at)<=now&&(!c.ends_at||Date.parse(c.ends_at)>now);
 }
-export function CampaignManager({campaigns,slots,metrics,externalEnabled,loadError,asOf}:{campaigns:Campaign[];slots:Slot[];metrics:Record<string,Counts>;externalEnabled:boolean;loadError:boolean;asOf:number}){
+export function CampaignManager({campaigns,slots,metrics,sourceMetrics,externalEnabled,loadError,asOf}:{campaigns:Campaign[];slots:Slot[];metrics:Record<string,Counts>;sourceMetrics:Record<string,{house:number;external:number}>;externalEnabled:boolean;loadError:boolean;asOf:number}){
  const router=useRouter();
  const [notice,setNotice]=useState("");
  const [busy,setBusy]=useState(false);
@@ -56,7 +56,7 @@ export function CampaignManager({campaigns,slots,metrics,externalEnabled,loadErr
     const external=eligible.filter(c=>c.slot_key===slot.key&&!c.house);
     const ownActual=own.length?(external.length?slot.house_share_percent:100):0;
     const externalActual=external.length?(own.length?100-slot.house_share_percent:100):0;
-    const totals=campaigns.filter(c=>c.slot_key===slot.key).reduce((acc,c)=>{const n=metrics[c.id]?.impressions??0;acc[c.house?"house":"external"]+=n;return acc;},{house:0,external:0});
+    const totals=sourceMetrics[slot.key]??{house:0,external:0};
     const measured=totals.house+totals.external;
     return <article key={slot.key} style={{padding:"18px 0",borderTop:"1px solid #e4ece5"}}>
      <h3 style={{margin:"0 0 5px"}}>{slot.key}</h3>
@@ -66,7 +66,7 @@ export function CampaignManager({campaigns,slots,metrics,externalEnabled,loadErr
      <label style={{display:"block"}}>Ønsket andel internreklame <input aria-label={"Internandel for "+slot.key} type="range" min={0} max={100} step={1} value={share} disabled={busy||loadError} onChange={e=>setShares(old=>({...old,[slot.key]:Number(e.target.value)}))} style={{width:"100%"}}/></label>
      <button style={button} disabled={busy||loadError||share===slot.house_share_percent} onClick={()=>void send({action:"allocation",slot_key:slot.key,house_share_percent:share},"PATCH","Fordelingen er lagret.")}>Lagre fordeling</button>
      <p style={{fontSize:13}}>Forventet levering nå: Vedoy {ownActual}% · Ekstern {externalActual}% · {own.length} interne og {external.length} eksterne kvalifiserte annonser.</p>
-     <p style={{fontSize:13}}>Registrerte annonseforespørsler i rapportperioden: {loadError?"Utilgjengelig":measured?("Vedoy "+(100*totals.house/measured).toFixed(1)+"% · Ekstern "+(100*totals.external/measured).toFixed(1)+"% ("+number(measured)+")"):"Ingen registrerte forespørsler"}.</p>
+     <p style={{fontSize:13}}>Registrerte annonseforespørsler siste 30 UTC-dager: {loadError?"Utilgjengelig":measured?("Vedoy "+(100*totals.house/measured).toFixed(1)+"% · Ekstern "+(100*totals.external/measured).toFixed(1)+"% ("+number(measured)+")"):"Ingen registrerte forespørsler"}.</p>
     </article>;
    })}
   </section>
@@ -105,8 +105,8 @@ export function CampaignManager({campaigns,slots,metrics,externalEnabled,loadErr
      <small>{c.house?"Vedoy · intern":"Ekstern"} · {c.slot_key} · {c.archived_at?"Arkivert":label(c.status)}</small>
      <h3 style={{margin:"7px 0"}}>{c.headline}</h3>
      <p style={{margin:"5px 0"}}>{c.body}</p>
-     <a href={c.destination_url} target="_blank" rel="noopener noreferrer" style={{fontSize:12,overflowWrap:"anywhere"}}>{c.destination_url}</a>
-     <p style={{fontSize:13}}>{c.advertiser} · Vekt {c.weight} · {active?"Kvalifisert":"Leveres ikke"} · Beregnet andel {pct.toFixed(1)}%</p>
+     <a href={c.destination_url.startsWith("https://")?c.destination_url:undefined} target="_blank" rel="noopener noreferrer" style={{fontSize:12,overflowWrap:"anywhere"}}>{c.destination_url}</a>
+     <p style={{fontSize:13}}>{c.advertiser} · Vekt {c.weight} · {active?(pct>0?"Kvalifisert":"Ingen tildelt andel"):"Leveres ikke"} · Beregnet andel {pct.toFixed(1)}%</p>
      <p style={{fontSize:13}}>{loadError?"Statistikk utilgjengelig":number(m?.impressions??0)+" forespørsler · "+number(m?.clicks??0)+" klikk"}</p>
      {c.house&&<div style={{display:"flex",flexWrap:"wrap",gap:6}}>
       {c.archived_at?<button style={button} disabled={busy||loadError} onClick={()=>void send({id:c.id,action:"restore"},"PATCH","Gjenopprettet som utkast.")}>Gjenopprett</button>:<>
