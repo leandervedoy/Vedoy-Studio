@@ -4,46 +4,83 @@ import { isVedoyOwner, privilegedSupabase, sameOriginWrite } from "@/lib/vedoy-m
 import { safeDestination } from "@/lib/advertize";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
-function forbidden(){return NextResponse.json({error:"Ikke tilgang."},{status:403});}
+const forbidden=()=>NextResponse.json({error:"Ikke tilgang."},{status:403});
+const invalid=()=>NextResponse.json({error:"Ugyldig kampanjeinnhold eller innstilling."},{status:400});
+const missing=()=>NextResponse.json({error:"Fant ikke annonsen eller annonseplassen."},{status:404});
+const failed=()=>NextResponse.json({error:"Kunne ikke lagre. Kontroller databaseforbindelse og migrering."},{status:503});
+const slotPattern=/^[a-z0-9-]{2,70}$/;
+const idPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const campaignFields="id,slot_key,advertiser,headline,body,destination_url,status,house,weight,starts_at,ends_at,archived_at,created_at";
 
-export async function POST(request:Request){
- const session=await getSession();
- if(!isVedoyOwner(session)||!sameOriginWrite(request))return forbidden();
- if(Number(request.headers.get("content-length")||0)>8192)return NextResponse.json({error:"For stor forespørsel"},{status:413});
- try {
-  const body=await request.json();
-  const slot_key=String(body.slot_key||"").trim();
-  const advertiser=String(body.advertiser||"").trim();
-  const headline=String(body.headline||"").trim();
-  const description=String(body.body||"").trim();
-  const destination_url=safeDestination(String(body.destination_url||""));
-  if(!["sent-sidebar","studio-home"].includes(slot_key)||
-    advertiser.length<2||advertiser.length>100||
-    headline.length<3||headline.length>100||
-    description.length<5||description.length>240)
-    return NextResponse.json({error:"Ugyldig kampanjeinnhold"},{status:400});
-  // House ads only, until paid inventory contracts, moderation and billing exist.
-  const client=privilegedSupabase();
-  const result=await client.from("advertize_campaigns").insert({
-    slot_key,advertiser,headline,body:description,destination_url,status:"draft",house:true
-  }).select("id").single();
-  if(result.error)return NextResponse.json({error:"Kampanjen kunne ikke lagres"},{status:503});
-  return NextResponse.json({ok:true,id:result.data.id});
- }catch{return NextResponse.json({error:"Ugyldig forespørsel"},{status:400});}
+async function authorized(request:Request){
+ return isVedoyOwner(await getSession())&&sameOriginWrite(request);
 }
-
-export async function PATCH(request:Request){
- const session=await getSession();
- if(!isVedoyOwner(session)||!sameOriginWrite(request))return forbidden();
+async function readPayload(request:Request){
+ const raw=await request.text();
+ if(raw.length>8192)throw new Error("Invalid request");
+ const value=JSON.parse(raw);
+ if(!value||typeof value!=="object"||Array.isArray(value))throw new Error("Invalid request");
+ return value;
+}
+function details(payload:Record<string,unknown>){
+ const slot_key=String(payload.slot_key??"").trim();
+ const advertiser=String(payload.advertiser??"").trim();
+ const headline=String(payload.headline??"").trim();
+ const body=String(payload.body??"").trim();
+ const destination_url=safeDestination(String(payload.destination_url??""));
+ const weight=Number(payload.weight??1);
+ if(!slotPattern.test(slot_key)||advertiser.length<2||advertiser.length>100||
+ headline.length<3||headline.length>100||body.length<5||body.length>240||
+ !Number.isInteger(weight)||weight<1||weight>100)throw new Error("Invalid campaign");
+ return {slot_key,advertiser,headline,body,destination_url,weight};
+}
+export async function POST(request:Request){
+ if(!await authorized(request))return forbidden();
+ let values;
+ try{values=details(await readPayload(request));}catch{return invalid();}
  try{
-  const payload=await request.json();
-  if(!/^[a-f0-9-]{36}$/i.test(String(payload.id||""))||!["active","paused","draft"].includes(payload.status))
-   return NextResponse.json({error:"Ugyldig status"},{status:400});
-  const client=privilegedSupabase();
-  const {data:existing}=await client.from("advertize_campaigns").select("house").eq("id",payload.id).maybeSingle();
-  if(!existing?.house)return forbidden();
-  const {error}=await client.from("advertize_campaigns").update({status:payload.status}).eq("id",payload.id).eq("house",true);
-  if(error)return NextResponse.json({error:"Kunne ikke oppdatere status"},{status:503});
-  return NextResponse.json({ok:true});
- }catch{return NextResponse.json({error:"Ugyldig forespørsel"},{status:400});}
+  const db=privilegedSupabase();
+  const {data:slot,error:slotError}=await db.from("advertize_slots").select("key").eq("key",values.slot_key).maybeSingle();
+  if(slotError)return failed();
+  if(!slot)return missing();
+  const {data,error}=await db.from("advertize_campaigns").insert({...values,status:"draft",house:true}).select(campaignFields).single();
+  return error?failed():NextResponse.json({ok:true,campaign:data});
+ }catch{return failed();}
+}
+export async function PATCH(request:Request){
+ if(!await authorized(request))return forbidden();
+ let payload;
+ try{payload=await readPayload(request);}catch{return invalid();}
+ try{
+  const db=privilegedSupabase();
+  if(payload.action==="allocation"){
+   const slot=String(payload.slot_key??"");
+   const share=payload.house_share_percent;
+   if(!slotPattern.test(slot)||typeof share!=="number"||!Number.isInteger(share)||share<0||share>100)return invalid();
+   const {data,error}=await db.from("advertize_slots").update({house_share_percent:share}).eq("key",slot).select("key,house_share_percent").maybeSingle();
+   return error?failed():!data?missing():NextResponse.json({ok:true,slot:data});
+  }
+  const id=String(payload.id??"");
+  if(!idPattern.test(id))return invalid();
+  let changes:Record<string,unknown>;
+  if(payload.action==="edit"){
+   let values;
+   try{values=details(payload);}catch{return invalid();}
+   const {data:slot,error:slotError}=await db.from("advertize_slots").select("key").eq("key",values.slot_key).maybeSingle();
+   if(slotError)return failed();
+   if(!slot)return missing();
+   // Editing a creative returns it to draft; never silently replace a running ad.
+   changes={...values,status:"draft"};
+  }else if(payload.action==="archive"){
+   changes={status:"paused",archived_at:new Date().toISOString()};
+  }else if(payload.action==="restore"){
+   const {data,error}=await db.from("advertize_campaigns").update({status:"draft",archived_at:null}).eq("id",id).eq("house",true).not("archived_at","is",null).select(campaignFields).maybeSingle();
+   return error?failed():!data?missing():NextResponse.json({ok:true,campaign:data});
+  }else{
+   if(!["active","paused","draft"].includes(payload.status))return invalid();
+   changes={status:payload.status};
+  }
+  const {data,error}=await db.from("advertize_campaigns").update(changes).eq("id",id).eq("house",true).is("archived_at",null).select(campaignFields).maybeSingle();
+  return error?failed():!data?missing():NextResponse.json({ok:true,campaign:data});
+ }catch{return failed();}
 }
