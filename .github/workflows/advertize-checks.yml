@@ -5,6 +5,9 @@ on:
       - "app/api/advertize/**"
       - "app/studio/advertize/**"
       - "lib/advertize.ts"
+      - "lib/advertize-allocation.ts"
+      - "tests/advertize-allocation.test.mjs"
+      - "data/advertize-distribution.sql"
       - "components/advertize-placement.tsx"
       - "components/voluntary-statistics.tsx"
       - "app/studio/analytics/page.tsx"
@@ -27,5 +30,6 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: node --test tests/advertize-allocation.test.mjs
       - run: npm run typecheck
       - run: npm run build
