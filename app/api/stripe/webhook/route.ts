@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
+import { handleAdvertizeCheckout } from "@/lib/advertize-orders";
 import { markBookingPayment } from "@/lib/repository";
 
 async function handleCheckoutSession(session: Stripe.Checkout.Session, status: "paid" | "failed") {
@@ -29,6 +30,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Ugyldig webhook-signatur." }, { status: 400 });
   }
 
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded" || event.type === "checkout.session.expired") {
+    await handleAdvertizeCheckout(event.data.object,event.type);
+  }
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     await handleCheckoutSession(event.data.object, "paid");
   }
