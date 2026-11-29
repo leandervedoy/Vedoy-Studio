@@ -1,0 +1,39 @@
+name: Organization security and build
+on:
+  pull_request:
+    paths:
+      - 'app/api/studio/organization/**'
+      - 'app/studio/organization/**'
+      - 'components/studio/organization-**'
+      - 'lib/organization-records.ts'
+      - 'scripts/migrate-organization.mjs'
+      - '.github/workflows/organization-check.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  push:
+    branches:
+      - feature/growth-organization-navigation
+permissions:
+  contents: read
+jobs:
+  full-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit and regression tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Check secrets and unsafe coding patterns
+        run: |
+          if grep -R -E '(NEXT_PUBLIC_.*(SECRET|TOKEN)|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)' app/api/studio/organization lib/organization-records.ts; then exit 1; fi
+          if grep -R -E 'eval\(|new Function\(' app/api/studio/organization lib/organization-records.ts components/studio/organization-records.tsx; then exit 1; fi
+          echo 'Static pattern checks passed'
