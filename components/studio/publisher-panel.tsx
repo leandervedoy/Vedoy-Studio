@@ -31,12 +31,22 @@ export function PublisherPanel() {
       setBusy(false);
     }
   }
+  const channels = [
+    { name: "TikTok", available: true },
+    { name: "Instagram", available: false },
+    { name: "Facebook", available: false },
+    { name: "Threads", available: false },
+    { name: "LinkedIn", available: false },
+    { name: "YouTube", available: false }
+  ];
   return <section className="dashboard-grid">
     <article className="studio-panel studio-panel--large">
-      <div className="panel-heading"><div><small>VEDOY PUBLISHER</small><h2>TikTok</h2></div></div>
+      <div className="panel-heading"><div><small>VEDOY PUBLISHER</small><h2>Koble til sosiale medier</h2></div></div>
+      <p>Koble organisasjonens egne kontoer til Vedoy Publisher med sikker pålogging. Bedriften trenger ingen API-nøkler.</p>
+      <div style={{ display: "grid", gap: 10, marginBottom: 20 }}>{channels.map(channel => <div key={channel.name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: 12, border: "1px solid #6b728055", borderRadius: 10 }}><strong>{channel.name}</strong>{channel.available ? (connection?.connected ? <span>Tilkoblet</span> : connection?.configured ? <a className="button button--dark" href="/api/studio/marketing/tiktok/connect">Koble til</a> : <span>Venter på plattformgodkjenning</span>) : <span>Ikke tilgjengelig ennå</span>}</div>)}</div>
       <p>Send en video til TikTok-innboksen som utkast. Du åpner deretter TikTok for å redigere og publisere selv.</p>
-      <p aria-live="polite">{!connection ? "Kontrollerer TikTok …" : !connection.configured ? "TikTok trenger utviklernøkler og et verifisert mediedomene før tilkobling kan startes." : connection.connected ? "TikTok-konto tilkoblet." : "TikTok er ikke koblet til."}</p>
-      {connection?.configured && !connection.connected && <a className="button button--dark" href="/api/studio/marketing/tiktok/connect">Koble til TikTok</a>}
+      <p aria-live="polite">{!connection ? "Kontrollerer TikTok …" : !connection.configured ? "TikTok-integrasjonen er ikke aktivert av Vedøy ennå." : connection.connected ? "TikTok-konto tilkoblet." : "TikTok er ikke koblet til."}</p>
+      
       {connection?.connected && <form onSubmit={sendDraft} style={{ display: "grid", gap: 12, marginTop: 16 }}>
         <label htmlFor="tiktok-video-url">MP4-video fra verifisert domene</label>
         <input id="tiktok-video-url" type="url" required maxLength={2048} placeholder="https://media.eksempel.no/video.mp4" value={videoUrl} onChange={event => setVideoUrl(event.target.value)} />
