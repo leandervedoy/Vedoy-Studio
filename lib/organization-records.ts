@@ -42,3 +42,15 @@ export async function verifyOrgMember(session: SessionPayload): Promise<"owner"|
   if(!rows[0]) return null;
   return rows[0].role==="owner"?"owner":rows[0].role==="admin"?"admin":"member";
 }
+
+/** Never trust a seven-day session cookie alone after team access is revoked. */
+export async function organizationAccess(session: SessionPayload): Promise<{read:boolean;write:boolean}> {
+  const sql = getSql();
+  if (!sql) return {read:false,write:false};
+  try {
+    const rows = await sql<{role:string}[]>`select role from growth_team_members
+      where organization_id=${session.organizationId} and lower(email)=${session.email.trim().toLowerCase()} limit 1`;
+    const role=rows[0]?.role;
+    return {read:Boolean(role),write:role==="owner"||role==="admin"};
+  } catch {return {read:false,write:false};}
+}
