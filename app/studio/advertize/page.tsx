@@ -1,5 +1,6 @@
 import { privilegedSupabase } from "@/lib/vedoy-manager";
 import { requireVedoyOwnerSession } from "@/lib/auth";
+import { AdvertizeConfig } from "./config-client";
 import { CampaignManager } from "./manager-client";
 export const dynamic="force-dynamic";
 export const metadata={title:"Vedoy Advertize | Vedoy Studio"};
@@ -23,6 +24,7 @@ export default async function AdvertizeAdminPage(){
   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:11,margin:"25px 0"}}>
    {[["Annonseforespørsler (ikke verifiserte visninger)",impressions],["Annonseklikk (ikke svindelfiltrert)",clicks],["Frivillige sidevisningsbidrag",optIns],["Kampanjer",campaigns.data?.length??0]].map(([name,value])=><article key={name} style={{borderRadius:15,padding:20,background:"white",border:"1px solid #e0eae1"}}><small style={{color:"#627866"}}>{name}</small><div style={{fontSize:30,fontWeight:850}}>{Number(value).toLocaleString("nb-NO")}</div></article>)}
   </div>
+  <AdvertizeConfig/>
   <CampaignManager campaigns={campaigns.data||[]}/>
   <section style={{marginTop:26,padding:22,background:"white",borderRadius:18,border:"1px solid #dfebdf"}}>
    <h2>Statistikk og integrering</h2>
