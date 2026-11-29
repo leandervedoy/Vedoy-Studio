@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { editAllowed, normalizeTags, organizationHeaderMatches, orgSql, recordSchema, recordSelect, sameOrigin, verifyOrgMember } from "@/lib/organization-records";
+import { organizationAccess, normalizeTags, organizationHeaderMatches, orgSql, recordSchema, recordSelect, sameOrigin, verifyOrgMember } from "@/lib/organization-records";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET() {
