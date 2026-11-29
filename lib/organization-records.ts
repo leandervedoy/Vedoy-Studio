@@ -33,3 +33,12 @@ export function recordSelect(sql: ReturnType<typeof orgSql>, org: string) {
   created_at as "createdAt",updated_at as "updatedAt"
   from growth_org_records where organization_id=${org} and kind <> 'incident' order by updated_at desc limit 250`;
 }
+
+/** Recheck live organization membership to invalidate stale cookie roles. */
+export async function verifyOrgMember(session: SessionPayload): Promise<"owner"|"admin"|"member"|null> {
+  const sql=orgSql();
+  const rows=await sql<{role:string}[]>`select role from growth_team_members where organization_id=${session.organizationId}
+  and lower(email)=${session.email.trim().toLowerCase()} limit 1`;
+  if(!rows[0]) return null;
+  return rows[0].role==="owner"?"owner":rows[0].role==="admin"?"admin":"member";
+}
