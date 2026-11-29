@@ -19,11 +19,10 @@ async function db() {
 export async function GET() {
  const session = await getSession();
  if (!session) return NextResponse.json({error:"Unauthorized"},{status:401});
- if (!isAdminSession(session)) return NextResponse.json({error:"Forbidden"},{status:403});
  try {
  const sql = await db();
- const rows = await sql`select * from growth_org_standards where organization_id=${session.organizationId} order by created_at desc`;
- return NextResponse.json({rows});
+ const rows = isAdminSession(session) ? await sql`select * from growth_org_standards where organization_id=${session.organizationId} order by created_at desc, version desc` : await sql`select id,version,kind,category,title,body,department,mandatory,is_default,status from (select distinct on (id) * from growth_org_standards where organization_id=${session.organizationId} order by id,version desc) latest where status='approved' order by title`;
+ return NextResponse.json({rows,canManage:isAdminSession(session)});
  } catch { return NextResponse.json({error:"Database unavailable"},{status:503}); }
 }
 export async function POST(request: Request) {
