@@ -20,8 +20,8 @@ const groups: Group[] = [
   {
     id: "governance", title: "Verdier og styring", description: "Rammer for kvalitet, ansvar og beslutninger.",
     entries: [
-      { title: "Standarder", description: "Eksisterende prosjektvalg for SSL, backup og Vedi. Disse valgene er foreløpig ikke koblet til varig lagring.", href: "/studio/settings#standarder", status: "Begrenset", keywords: "standards kvalitet rutiner regler" },
-      { title: "Etikk og bærekraft", description: "Planlagt: egne verdier, grønne alternativer og etiske retningslinjer.", status: "Planlagt", keywords: "ethics miljø sustainability leverandør samfunnsansvar" },
+      { title: "Standarder", description: "Eksisterende prosjektvalg for SSL, backup og Vedi. Disse valgene er foreløpig ikke koblet til varig lagring.", href: "/studio/organization#org-record-heading", status: "Beta", keywords: "standards kvalitet rutiner regler" },
+      { title: "Etikk og bærekraft", description: "Redigerbare verdier, etikk og emneord med lagring og historikk.", href: "/studio/organization#org-record-heading", status: "Beta", keywords: "ethics miljø sustainability leverandør samfunnsansvar" },
       { title: "Lovpålagte krav", description: "Planlagt: versjonerte krav med offisielle kilder, relevansvurdering og beskyttelse mot uautoriserte endringer gjennom Vedøy Shield.", status: "Planlagt", keywords: "lov GDPR personvern tilgjengelighet shield lovkrav" },
       { title: "Revisjon og etterlevelse", description: "Planlagt: avvik, godkjenninger og dokumentert etterlevelse.", status: "Planlagt", keywords: "audit compliance kontroll historikk" }
     ]
@@ -37,7 +37,7 @@ const groups: Group[] = [
     id: "identity", title: "Identitet og maler", description: "Hvordan organisasjonen fremstår og dokumenterer.",
     entries: [
       { title: "Merkevare", description: "Tilpass farger og utseende i Studio. Dagens valg lagres på denne enheten.", href: "/studio/settings#merkevare", status: "Lokalt", keywords: "branding design logo farger typografi" },
-      { title: "Maler", description: "Planlagt: et felles bibliotek med dokument-, prosjekt- og organisasjonsmaler.", status: "Planlagt", keywords: "templates dokument arbeidsmal standardmal" }
+      { title: "Maler", description: "Felles dokument- og prosjektmaler med versjonshistorikk.", href: "/studio/organization#org-record-heading", status: "Beta", keywords: "templates dokument arbeidsmal standardmal" }
     ]
   }
 ];
