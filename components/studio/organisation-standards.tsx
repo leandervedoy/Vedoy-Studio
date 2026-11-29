@@ -1,0 +1,34 @@
+"use client";
+import { useEffect,useState } from "react";
+type Entry={id?:string;version?:number;kind:string;category:string;title:string;body:string;department:string;mandatory:boolean;is_default:boolean;status:string};
+const empty:Entry={kind:"standard",category:"security",title:"",body:"",department:"",mandatory:false,is_default:false,status:"draft"};
+const categories=["security","development","design","privacy","learning","service","sustainability","operations","projects","documents","agreements","marketing","finance"];
+const seeds:Entry[]=[
+{...empty,title:"Sikker utvikling",body:"Krev tilgangskontroll, hemmelighetshåndtering og sikkerhetstesting før publisering.",mandatory:true},
+{...empty,kind:"policy",category:"privacy",title:"Personvern",body:"Dokumenter behandlingsgrunnlag, dataminimering, lagringstid og tilgang."},
+{...empty,kind:"template",category:"projects",title:"Prosjektmal",body:"# {{projectName}}\n## Formål\n## Krav\n## Testing\n## Publisering"},
+{...empty,kind:"template",category:"documents",title:"Møtereferat",body:"# {{companyName}}\nDato:\nBeslutninger:\nOppgaver:"},
+{...empty,kind:"template",category:"learning",title:"Kurs og kompetanseprøve",body:"Læringsmål:\nPraktiske oppgaver:\nVurderingskriterier:"}
+];
+export function OrganisationStandards(){
+ const [rows,setRows]=useState<Entry[]>([]),[form,setForm]=useState<Entry>(empty),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[query,setQuery]=useState(""),[history,setHistory]=useState(false);
+ async function load(){try{const r=await fetch("/api/organisation-standards",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error);setRows(d.rows);}catch(e){setMessage(String(e));}}
+ useEffect(()=>{void load();},[]);
+ const latest=rows.filter((x,i)=>rows.findIndex(y=>y.id===x.id)===i);
+ const visible=(history?rows:latest).filter(x=>(x.title+" "+x.category+" "+x.kind).toLowerCase().includes(query.toLowerCase()));
+ function update<K extends keyof Entry>(k:K,v:Entry[K]){setForm(f=>({...f,[k]:v}));}
+ async function save(){setBusy(true);setMessage("");try{const r=await fetch("/api/organisation-standards",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});const d=await r.json();if(!r.ok)throw new Error(d.error);setForm(empty);await load();setMessage("Ny versjon lagret.");}catch(e){setMessage(String(e));}finally{setBusy(false);}}
+ return <section><h2>Virksomhetens bibliotek</h2><label>Søk <input value={query} onChange={e=>setQuery(e.target.value)}/></label><label><input type="checkbox" checked={history} onChange={e=>setHistory(e.target.checked)}/> Vis versjonshistorikk</label>
+ <div>{visible.map(x=><article key={x.id+"-"+x.version} style={{padding:16,border:"1px solid currentColor",borderRadius:8,margin:"12px 0"}}><h3>{x.title}</h3><p>{x.kind} · {x.category} · v{x.version} · {x.status} · {x.department||"Hele organisasjonen"} {x.mandatory?"· Obligatorisk":""} {x.is_default?"· Standardvalg":""}</p><pre style={{whiteSpace:"pre-wrap"}}>{x.body}</pre><button type="button" onClick={()=>setForm(x)}>Rediger</button> <button type="button" onClick={()=>setForm({...x,id:undefined,version:undefined,status:"draft",is_default:false})}>Dupliser som mal</button></article>)}</div>
+ <h2>Vedøy-malbibliotek</h2><p>Forslag til utkast, ikke godkjente juridiske eller sikkerhetsstandarder.</p>{seeds.map(x=><button key={x.title} type="button" onClick={()=>setForm(x)} style={{margin:4}}>{x.title}</button>)}
+ <h2>{form.id?"Ny versjon":"Opprett"}</h2><form className="settings-form-grid" onSubmit={e=>{e.preventDefault();void save();}}>
+ <label>Type<select value={form.kind} onChange={e=>update("kind",e.target.value)}>{["standard","policy","template","license"].map(x=><option key={x}>{x}</option>)}</select></label>
+ <label>Kategori<select value={form.category} onChange={e=>update("category",e.target.value)}>{categories.map(x=><option key={x}>{x}</option>)}</select></label>
+ <label>Tittel<input required maxLength={160} value={form.title} onChange={e=>update("title",e.target.value)}/></label>
+ <label>Avdeling<input maxLength={120} value={form.department} onChange={e=>update("department",e.target.value)}/></label>
+ <label className="full">Innhold<textarea rows={10} maxLength={100000} value={form.body} onChange={e=>update("body",e.target.value)}/></label>
+ <label>Status<select value={form.status} onChange={e=>update("status",e.target.value)}>{["draft","approved","archived"].map(x=><option key={x}>{x}</option>)}</select></label>
+ <label><input type="checkbox" checked={form.mandatory} onChange={e=>update("mandatory",e.target.checked)}/> Obligatorisk</label>
+ <label><input type="checkbox" checked={form.is_default} onChange={e=>update("is_default",e.target.checked)}/> Standardvalg</label>
+ <button className="button button--dark" disabled={busy}>Lagre versjon</button><button type="button" onClick={()=>setForm(empty)}>Nytt utkast</button></form><p role="status">{message}</p></section>;
+}
