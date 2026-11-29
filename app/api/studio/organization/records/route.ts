@@ -19,7 +19,7 @@ export async function POST(request:Request) {
   let liveRole: "owner"|"admin"|"member"|null;
   try { liveRole=await verifyOrgMember(session); } catch { return NextResponse.json({error:"Tilgang kan ikke kontrolleres."},{status:503}); }
   if(!liveRole) return NextResponse.json({error:"Medlemskap finnes ikke."},{status:403});
-  if(!editAllowed(session) || !["owner","admin"].includes(liveRole)) return NextResponse.json({error:"Kun administrator kan opprette."},{status:403});
+  if(!(await organizationAccess(session)).write || !["owner","admin"].includes(liveRole)) return NextResponse.json({error:"Kun administrator kan opprette."},{status:403});
   if(!sameOrigin(request)||!organizationHeaderMatches(request,session.organizationId)) return NextResponse.json({error:"Ugyldig opphav eller organisasjon."},{status:403});
   const input=recordSchema.safeParse(await request.json().catch(()=>null));
   if(!input.success) return NextResponse.json({error:"Ugyldige felt."},{status:422});
