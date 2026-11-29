@@ -40,7 +40,7 @@ const sections: NavSection[] = [
   },
   {
     label: "Organisasjon",
-    items: [{ href: "/studio/marketing", icon: "✺", label: "Markedsføring", adminOnly: true }]
+    items: [{ href: "/studio/marketing", icon: "✺", label: "Markedsføring", adminOnly: true }, { href: "/studio/organisation-standards", icon: "▤", label: "Standards, Policies & Templates", adminOnly: true }]
   },
   {
     label: "Voks",
