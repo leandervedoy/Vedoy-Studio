@@ -4,10 +4,11 @@ import { approvedFrameAncestors, deliveryId, eligibleCampaign, escapeHtml, recor
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
 
-const blank=()=>new NextResponse("",{status:204,headers:{"Cache-Control":"no-store"}});
+const blank=()=>new NextResponse(null,{status:204,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","X-Content-Type-Options":"nosniff"}});
 export async function GET(request:Request){
  const url=new URL(request.url);
  const slot=url.searchParams.get("slot")||"";
+ if(url.searchParams.getAll("slot").length!==1)return blank();
  if(!/^[a-z0-9-]{2,70}$/.test(slot)) return blank();
  try{
   const selected=await eligibleCampaign(slot);
@@ -24,7 +25,7 @@ export async function GET(request:Request){
   await recordDelivery({delivery,campaign:campaign.id,slot,kind:"impression"}).catch(()=>{});
   const ancestors=approvedFrameAncestors(site);
   return new NextResponse(html,{headers:{
-    "Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store",
+    "Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow",
     "Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff",
     "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors "+ancestors+"; sandbox allow-popups allow-popups-to-escape-sandbox",
     "Permissions-Policy":"camera=(),microphone=(),geolocation=()"
