@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { GrowthPricingPreview } from "@/components/vedoy-pricing/growth-pricing-preview";
+import "@/app/vedoy-pricing.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { studioProducts } from "@/lib/products";
@@ -169,6 +171,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <Link className="editorial-outline" href="/#kontakt">Snakk med Vedøy Studio</Link>
         </div>
       </div>
+      {slug === "growth" ? <GrowthPricingPreview/> : null}
       {hasNewsProject(slug) ? <NewsFeed project={slug} title={`Nyheter om ${project.title}`} intro="Kun oppdateringer som tilhører dette prosjektet." limit={4} /> : null}
     </main>
   );
