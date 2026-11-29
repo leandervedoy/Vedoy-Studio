@@ -3,6 +3,8 @@ export type InsightArticle = {
   title: string;
   excerpt: string;
   category: string;
+  topics?: readonly string[];
+  editorialType?: 'editorial' | 'product' | 'mixed';
   publishedAt: string;
   readingMinutes: number;
   author: string;
@@ -14,6 +16,69 @@ export type InsightArticle = {
 };
 
 export const INSIGHT_ARTICLES: readonly InsightArticle[] = [
+  {
+  "category": "Vedoy Growth",
+  "editorialType": "mixed",
+  "topics": ["Næringslivet", "Økonomi", "Lovverk og samfunn", "Sikkerhet og personvern"],
+  "publishedAt": "2026-11-29",
+  "author": "Vedoy Insights",
+  "disclosure": "Vedoy Insights utgis av Vedøy, som også utvikler Vedoy Growth. Artikkelen kombinerer faglig informasjon med produktinformasjon. Planlagte funksjoner er ikke dokumentasjon på etterlevelse eller sikkerhetssertifisering.",
+  "slug": "er-bedriften-klar-for-2027-og-2030",
+  "title": "Er bedriften din klar for 2027 og 2030? Sikkerhet, revisjon og nye digitale krav",
+  "excerpt": "Nye fakturakrav, personvern og internkontroll: hva små virksomheter bør forberede, og hvordan Vedoy Growth utvikles for å gi bedre oversikt.",
+  "readingMinutes": 5,
+  "articleCta": {
+    "eyebrow": "FRA FØRSTE IDÉ TIL VIDERE VEKST",
+    "title": "Vedoy Growth",
+    "description": "Utforsk arbeidsplattformen og ta kontakt om digitalisering og sikkerhet.",
+    "href": "https://growth.vedoy.store",
+    "linkText": "Utforsk Growth"
+  },
+  "sections": [
+    {
+      "heading": "Små virksomheter har også et ansvar",
+      "paragraphs": [
+        "En liten virksomhet trenger ikke en stor IT-avdeling for å ta sikkerhet og dokumentasjon på alvor. Kundeopplysninger, tilganger, fakturaer og arbeidsrutiner må håndteres forsvarlig også når én person gjør det meste. Begynn med å kartlegge hvilke systemer du bruker, hvem som har tilgang og hvilke krav som faktisk gjelder for virksomheten."
+      ]
+    },
+    {
+      "heading": "2027 og 2030: nye krav til faktura og bokføring",
+      "paragraphs": [
+        "Fra 1. januar 2027 skal bokføringspliktige virksomheter som hovedregel sende elektronisk faktura til andre bokføringspliktige virksomheter som kan motta den. Fra 1. januar 2030 innføres krav til digital bokføring og mottak av elektronisk faktura. Unntak og nærmere formatregler kan gjelde. En PDF sendt på e-post er ikke det samme som en strukturert e-faktura.",
+        "Kilder: Finansdepartementet, 19. juni 2026: https://www.regjeringen.no/no/aktuelt/nye-lovregler-om-e-fakturering-i-naringslivet-og-enkelte-andre-lovendringer-pa-finansmarkedsomradet-settes-i-kraft/id3166726/ og overgangsregel 25. september 2026: https://www.regjeringen.no/no/dokumenter/forskrift-om-overgangsregel-til-lov-19.-juni-2026-nr.-39-om-endringer-i-bokforingsloven-og-enkelte-andre-lover-pa-finansmarkedsomradet-pliktig-digital-bokforing-og-e-fakturering-mv/id3173726/"
+      ]
+    },
+    {
+      "heading": "Sikkerhet er mer enn et passord",
+      "paragraphs": [
+        "GDPR artikkel 32 krever sikkerhetstiltak tilpasset risikoen ved behandling av personopplysninger. Der det er egnet, omfatter dette gjenoppretting og regelmessig testing og evaluering av tiltakene. Det betyr ikke at alle småbedrifter må kjøpe en årlig penetrasjonstest.",
+        "Praktiske første steg er flerfaktorautentisering, gjennomgang av tilganger, oppdatering av programvare, sikkerhetskopier og testing av om kopiene faktisk kan gjenopprettes. Dokumenter funn, ansvar og frister. Aktiv sikkerhetstesting skal bare gjennomføres med nødvendig autorisasjon.",
+        "Kilder: https://lovdata.no/dokument/NL/lov/2018-06-15-38/gdpr/ARTIKKEL_32 og https://www.datatilsynet.no/rettigheter-og-plikter/virksomhetenes-plikter/informasjonssikkerhet-internkontroll/risikovurdering/"
+      ]
+    },
+    {
+      "heading": "Internkontroll og revisjon er forskjellige ting",
+      "paragraphs": [
+        "Internkontrollforskriften § 5 krever blant annet kartlegging av risiko, rutiner for avvik og systematisk gjennomgang for virksomheter som omfattes. Dokumentasjon skal tilpasses virksomhetens størrelse, aktivitet og risiko. Kilde: https://prod.arbeidstilsynet.no/regelverk/forskrifter/internkontrollforskriften/",
+        "For aksjeselskaper er grensene for fravalg av regnskapsrevisjon normalt driftsinntekter under 7 millioner kroner, balansesum under 27 millioner kroner og høyst 10 årsverk. Alle vilkårene må være oppfylt, og særregler gjelder blant annet konsern og enkelte bransjer. Fravalg må registreres. Kilde: https://www.brreg.no/aksjeselskap/stiftelse-av-aksjeselskap/fravalg-av-revisjon/"
+      ]
+    },
+    {
+      "heading": "Hvordan Growth skal hjelpe",
+      "paragraphs": [
+        "Growth har arbeidsflater for blant annet team, booking, timeregistrering og dokumentasjon. Videre utvikling skal samle kravoversikt, ansvarlige personer, dokumenterte kontroller og fristvarsler. Standards og Infinite Canvas skal gjøre det enklere å vedlikeholde rutiner, mens Insights skal kunne formidle godkjente oppdateringer til ansatte.",
+        "Planlagt sikkerhetsoppfølging omfatter blant annet sertifikat- og e-postkontroller, tilgangsgjennomgang og dokumentasjon av gjenopprettingstester. Regnskapsintegrasjoner skal bidra til å koble virksomheten til egnede faktura- og regnskapssystemer. Disse funksjonene er utviklingsmål, ikke en påstand om at de allerede er tilgjengelige eller at Growth oppfyller bokføringskravene alene."
+      ]
+    },
+    {
+      "heading": "Fem spørsmål å stille allerede i dag",
+      "paragraphs": [
+        "Kan vi sende og motta strukturert e-faktura? Vet vi hvilke personopplysninger vi behandler? Har tidligere ansatte mistet tilgangen? Har vi testet gjenoppretting av sikkerhetskopiene? Vet vi hvem som følger opp HMS, avvik og revisjonsbehov?",
+        "Start med det som har størst risiko og nærmeste frist. Growth skal gjøre oppfølgingen enklere, men virksomheten beholder ansvaret. Vedøy erstatter ikke statsautorisert revisor, juridisk rådgivning eller uavhengig sikkerhetsrevisjon. Kontroller alltid gjeldende regelverk hos myndighetene før du tar beslutninger."
+      ]
+    }
+  ]
+},
   {
     "category": "Kryptografi og sikkerhet",
     "publishedAt": "2026-11-08",
@@ -883,6 +948,22 @@ export const INSIGHT_ARTICLES: readonly InsightArticle[] = [
   }
 ];
 
+export const INSIGHT_TOPICS = ["Næringslivet","Økonomi","Teknologi","Sikkerhet og personvern","Kunstig intelligens","Lovverk og samfunn","Bærekraft","Design og kreativitet","Forskning","Vedoy Growth","Vedoy Studio"] as const;
+
 export function getInsightArticle(slug: string): InsightArticle | undefined {
   return INSIGHT_ARTICLES.find((article) => article.slug === slug);
+}
+
+const LEGACY_TOPICS: Record<string, readonly string[]> = {
+  "Kryptografi og sikkerhet": ["Teknologi", "Sikkerhet og personvern"],
+  "Teknologi og forskning": ["Teknologi", "Forskning"],
+  "Utvikling hos Vedøy": ["Vedoy Studio", "Teknologi"],
+  "Teknologi og automatisering": ["Teknologi", "Næringslivet"],
+  "Logistikk og digitalisering": ["Teknologi", "Næringslivet"],
+};
+export function getInsightTopics(article: InsightArticle): string[] {
+  return Array.from(new Set([article.category, ...(article.topics ?? []), ...(LEGACY_TOPICS[article.category] ?? [])]));
+}
+export function getInsightEditorialLabel(article: InsightArticle): string {
+  return article.editorialType === "mixed" ? "Fagartikkel med produktinformasjon" : article.editorialType === "product" ? "Produktinformasjon fra Vedøy" : article.editorialType === "editorial" ? "Fagartikkel" : "Innsikt fra Vedøy";
 }
