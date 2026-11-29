@@ -327,3 +327,11 @@ Copy the generated iframe from /studio/advertize for a registered placement. The
 ### Production gates
 
 Run typecheck, build and authenticated integration tests against an isolated database. Verify disabled sites and slots do not deliver ads; verify unauthorized writes fail and approved origins alone can embed. Payments, external networks, billable impressions, revenue sharing, SDK packages and reward issuance are not implemented by this change. Do not activate financial rewards until funding, verification, legal and provider requirements are satisfied. Coins cannot be wagered; Tickets cannot be bought or exchanged for Coins.
+
+### Advertize integration SDK
+
+- `public/advertize/sdk.js`: browser SDK v1 for explicit `data-vedoy-ad` placements, including dynamically inserted elements.
+- `app/monetize/advertize/integrasjon/`: public installation guide and HTML/iframe/JSX code generator.
+- `app/monetize/advertize/priser/`: illustrative publisher payouts, not live rates.
+
+The SDK uses the existing sandboxed iframe and allowlisted origins. It does not automatically inject placements, verify domains, establish consent, or count billable impressions. WordPress and Shopify instructions use embeds, not dedicated plugins. React integration uses JSX, not a published npm package. VedoyScript adapter remains planned. Test on an isolated deployment before release.
