@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { isVedoyOwner, privilegedSupabase, sameOriginWrite } from "@/lib/vedoy-manager";
+import { isVedoyOwner, privilegedSupabase, sameOriginWrite, logManagerAction } from "@/lib/vedoy-manager";
 import { safeDestination } from "@/lib/advertize";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -11,7 +11,9 @@ export async function POST(request:Request){
  if(!isVedoyOwner(session)||!sameOriginWrite(request))return forbidden();
  if(Number(request.headers.get("content-length")||0)>8192)return NextResponse.json({error:"For stor forespørsel"},{status:413});
  try {
-  const body=await request.json();
+  const raw=await request.text();
+  if(raw.length>8192)return NextResponse.json({error:"For stor forespørsel"},{status:413});
+  const body=JSON.parse(raw);
   const slot_key=String(body.slot_key||"").trim();
   const advertiser=String(body.advertiser||"").trim();
   const headline=String(body.headline||"").trim();
@@ -30,6 +32,7 @@ export async function POST(request:Request){
     slot_key,advertiser,headline,body:description,destination_url,status:"draft",house:true
   }).select("id").single();
   if(result.error)return NextResponse.json({error:"Kampanjen kunne ikke lagres"},{status:503});
+  await logManagerAction(session.email,"advertize.create","campaign",result.data.id,{slot_key}).catch(()=>{});
   return NextResponse.json({ok:true,id:result.data.id});
  }catch{return NextResponse.json({error:"Ugyldig forespørsel"},{status:400});}
 }
@@ -38,7 +41,9 @@ export async function PATCH(request:Request){
  const session=await getSession();
  if(!isVedoyOwner(session)||!sameOriginWrite(request))return forbidden();
  try{
-  const payload=await request.json();
+  const raw=await request.text();
+  if(raw.length>2048)return NextResponse.json({error:"For stor forespørsel"},{status:413});
+  const payload=JSON.parse(raw);
   if(!/^[a-f0-9-]{36}$/i.test(String(payload.id||""))||!["active","paused","draft"].includes(payload.status))
    return NextResponse.json({error:"Ugyldig status"},{status:400});
   const client=privilegedSupabase();
@@ -46,6 +51,7 @@ export async function PATCH(request:Request){
   if(!existing?.house)return forbidden();
   const {error}=await client.from("advertize_campaigns").update({status:payload.status}).eq("id",payload.id).eq("house",true);
   if(error)return NextResponse.json({error:"Kunne ikke oppdatere status"},{status:503});
+  await logManagerAction(session.email,"advertize.status","campaign",payload.id,{status:payload.status}).catch(()=>{});
   return NextResponse.json({ok:true});
  }catch{return NextResponse.json({error:"Ugyldig forespørsel"},{status:400});}
 }
