@@ -4,6 +4,7 @@ export type InsightArticle = {
   excerpt: string;
   category: string;
   topics?: readonly string[];
+  editorialType?: 'editorial' | 'product' | 'mixed';
   publishedAt: string;
   readingMinutes: number;
   author: string;
@@ -17,6 +18,7 @@ export type InsightArticle = {
 export const INSIGHT_ARTICLES: readonly InsightArticle[] = [
   {
   "category": "Vedoy Growth",
+  "editorialType": "mixed",
   "topics": ["Næringslivet", "Økonomi", "Lovverk og samfunn", "Sikkerhet og personvern"],
   "publishedAt": "2026-11-29",
   "author": "Vedoy Insights",
@@ -72,7 +74,7 @@ export const INSIGHT_ARTICLES: readonly InsightArticle[] = [
       "heading": "Fem spørsmål å stille allerede i dag",
       "paragraphs": [
         "Kan vi sende og motta strukturert e-faktura? Vet vi hvilke personopplysninger vi behandler? Har tidligere ansatte mistet tilgangen? Har vi testet gjenoppretting av sikkerhetskopiene? Vet vi hvem som følger opp HMS, avvik og revisjonsbehov?",
-        "Start med det som har størst risiko og nærmeste frist. Growth skal gjøre oppfølgingen enklere, men virksomheten beholder ansvaret. Vedøy erstatter ikke statsautorisert revisor, juridisk rådgivning eller uavhengig sikkerhetsrevisjon. Regelverksinformasjonen er kontrollert 29. november 2026."
+        "Start med det som har størst risiko og nærmeste frist. Growth skal gjøre oppfølgingen enklere, men virksomheten beholder ansvaret. Vedøy erstatter ikke statsautorisert revisor, juridisk rådgivning eller uavhengig sikkerhetsrevisjon. Kontroller alltid gjeldende regelverk hos myndighetene før du tar beslutninger."
       ]
     }
   ]
@@ -950,4 +952,18 @@ export const INSIGHT_TOPICS = ["Næringslivet","Økonomi","Teknologi","Sikkerhet
 
 export function getInsightArticle(slug: string): InsightArticle | undefined {
   return INSIGHT_ARTICLES.find((article) => article.slug === slug);
+}
+
+const LEGACY_TOPICS: Record<string, readonly string[]> = {
+  "Kryptografi og sikkerhet": ["Teknologi", "Sikkerhet og personvern"],
+  "Teknologi og forskning": ["Teknologi", "Forskning"],
+  "Utvikling hos Vedøy": ["Vedoy Studio", "Teknologi"],
+  "Teknologi og automatisering": ["Teknologi", "Næringslivet"],
+  "Logistikk og digitalisering": ["Teknologi", "Næringslivet"],
+};
+export function getInsightTopics(article: InsightArticle): string[] {
+  return Array.from(new Set([article.category, ...(article.topics ?? []), ...(LEGACY_TOPICS[article.category] ?? [])]));
+}
+export function getInsightEditorialLabel(article: InsightArticle): string {
+  return article.editorialType === "mixed" ? "Fagartikkel med produktinformasjon" : article.editorialType === "product" ? "Produktinformasjon fra Vedøy" : article.editorialType === "editorial" ? "Fagartikkel" : "Innsikt fra Vedøy";
 }
