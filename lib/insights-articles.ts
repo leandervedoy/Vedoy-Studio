@@ -3,6 +3,7 @@ export type InsightArticle = {
   title: string;
   excerpt: string;
   category: string;
+  topics?: readonly string[];
   publishedAt: string;
   readingMinutes: number;
   author: string;
@@ -16,6 +17,7 @@ export type InsightArticle = {
 export const INSIGHT_ARTICLES: readonly InsightArticle[] = [
   {
   "category": "Vedoy Growth",
+  "topics": ["Næringslivet", "Økonomi", "Lovverk og samfunn", "Sikkerhet og personvern"],
   "publishedAt": "2026-11-29",
   "author": "Vedoy Insights",
   "disclosure": "Vedoy Insights utgis av Vedøy, som også utvikler Vedoy Growth. Artikkelen kombinerer faglig informasjon med produktinformasjon. Planlagte funksjoner er ikke dokumentasjon på etterlevelse eller sikkerhetssertifisering.",
@@ -943,6 +945,8 @@ export const INSIGHT_ARTICLES: readonly InsightArticle[] = [
     ]
   }
 ];
+
+export const INSIGHT_TOPICS = ["Næringslivet","Økonomi","Teknologi","Sikkerhet og personvern","Kunstig intelligens","Lovverk og samfunn","Bærekraft","Design og kreativitet","Forskning","Vedoy Growth","Vedoy Studio"] as const;
 
 export function getInsightArticle(slug: string): InsightArticle | undefined {
   return INSIGHT_ARTICLES.find((article) => article.slug === slug);
