@@ -17,13 +17,15 @@ export async function POST(request:Request){
   const headline=String(body.headline||"").trim();
   const description=String(body.body||"").trim();
   const destination_url=safeDestination(String(body.destination_url||""));
-  if(!["sent-sidebar","studio-home"].includes(slot_key)||
+  if(!/^[a-z0-9-]{2,70}$/.test(slot_key)||
     advertiser.length<2||advertiser.length>100||
     headline.length<3||headline.length>100||
     description.length<5||description.length>240)
     return NextResponse.json({error:"Ugyldig kampanjeinnhold"},{status:400});
   // House ads only, until paid inventory contracts, moderation and billing exist.
   const client=privilegedSupabase();
+  const {data:slot,error:slotError}=await client.from("advertize_slots").select("key").eq("key",slot_key).maybeSingle();
+  if(slotError||!slot)return NextResponse.json({error:"Ukjent annonseplass"},{status:400});
   const result=await client.from("advertize_campaigns").insert({
     slot_key,advertiser,headline,body:description,destination_url,status:"draft",house:true
   }).select("id").single();

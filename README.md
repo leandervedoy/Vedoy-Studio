@@ -296,3 +296,42 @@ OPENAI_MODEL=gpt-5-mini
 Innlogging med e-postlenke fungerer gjennom Neon Auth. For «Logg inn med Vedøy», opprett en Custom OIDC-provider i Neon med identifikatoren `custom:vedoy`, bruk Vedøy Login sin issuer/client-konfigurasjon, og legg Neon sin callback-URL inn som tillatt redirect hos Vedøy Login. Legg både lokal `/ai` og produksjonsadressen til i Neon Auth sine Redirect URLs.
 
 Databaseskjemaet finnes i `neon/migrations/20260910205231_vedoy_ai_workspace.sql`. RLS begrenser alle private rader til innlogget bruker. AI-kallet går via serveren, og en databasefunksjon reserverer maksimalt 50 meldinger per bruker per dag. OpenAI-nøkkelen skal aldri ha `NEXT_PUBLIC_`-prefiks.
+
+## Vedoy Monetize
+
+Monetize is the commercial product family. Current implementation lives in Studio pending extraction to separate repositories. Product modules are directories, not permanent Git branches.
+
+| Product | Responsibility | Status |
+|---|---|---|
+| Advertize | House campaigns, registered placements, delivery and aggregate metrics | MVP; not billable |
+| Engage | Sponsored videos, quizzes, surveys, games and approved actions | Landing page only |
+| Statistics | Aggregate analytics and voluntary contributions | Existing MVP |
+| Rewards | Authoritative Coins and Tickets ledger, cashback integration | Separate service; integration pending |
+| Affiliate | Referrals, commissions and verified conversions | Planned |
+| Publisher / Campaigns | Site onboarding, campaign budgets and publisher statements | Planned |
+
+### Current code map
+
+- `app/monetize/`: public product pages.
+- `app/studio/advertize/`: owner-only campaign builder, preview, embed code, site and placement switches.
+- `app/api/advertize/config/`: owner-only configuration reads and same-origin writes.
+- `app/api/advertize/manage/`: house campaign creation and lifecycle.
+- `app/api/advertize/frame/`: sandboxed HTML delivery for active campaigns on enabled sites and placements.
+- `lib/advertize.ts`: delivery, signed clicks, escaping and domain restrictions.
+- `docs/advertize-mvp.md`: deployment requirements and limitations.
+
+### Integration
+
+Copy the generated iframe from /studio/advertize for a registered placement. The embedding origin must be allowlisted. Site and placement switches persist to existing Supabase tables. No new migration is required for these switches. Existing site registration remains a manual database operation. No arbitrary third-party scripts are accepted.
+
+### Production gates
+
+Run typecheck, build and authenticated integration tests against an isolated database. Verify disabled sites and slots do not deliver ads; verify unauthorized writes fail and approved origins alone can embed. Payments, external networks, billable impressions, revenue sharing, SDK packages and reward issuance are not implemented by this change. Do not activate financial rewards until funding, verification, legal and provider requirements are satisfied. Coins cannot be wagered; Tickets cannot be bought or exchanged for Coins.
+
+### Advertize integration SDK
+
+- `public/advertize/sdk.js`: browser SDK v1 for explicit `data-vedoy-ad` placements, including dynamically inserted elements.
+- `app/monetize/advertize/integrasjon/`: public installation guide and HTML/iframe/JSX code generator.
+- `app/monetize/advertize/priser/`: illustrative publisher payouts, not live rates.
+
+The SDK uses the existing sandboxed iframe and allowlisted origins. It does not automatically inject placements, verify domains, establish consent, or count billable impressions. WordPress and Shopify instructions use embeds, not dedicated plugins. React integration uses JSX, not a published npm package. VedoyScript adapter remains planned. Test on an isolated deployment before release.
