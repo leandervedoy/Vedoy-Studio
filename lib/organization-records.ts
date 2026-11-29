@@ -8,7 +8,7 @@ export const recordSchema = z.object({
   body: z.string().max(15000).default(""),
   tags: z.array(z.string().trim().min(1).max(45)).max(24).default([]),
   responsible: z.string().trim().max(120).default(""),
-  sourceUrl: z.union([z.url().max(500), z.literal("")]).default(""),
+  sourceUrl: z.union([z.url().max(500).refine(url => new URL(url).protocol === "https:", "Kun HTTPS-lenker er tillatt"), z.literal("")]).default(""),
   projectId: z.string().max(100).nullable().optional()
 });
 export function editAllowed(session: SessionPayload) { return ["owner","admin","vedoy_owner"].includes(session.role); }
