@@ -12,6 +12,7 @@ Et stort Next.js-prosjekt som samler flest mulig av Vedøy-idéene i én sammenh
 - Vedøy Statistics
 - Vedi AI
 - Vedøy Academy
+- People & Development: ansattprofiler, interne kompetanseprofiler, personlige utviklingsmål og varig Academy-fremdrift
 - API-nøkler og utviklerdokumentasjon
 - Databaseoversikt
 - Overvåkning

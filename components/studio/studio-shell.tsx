@@ -14,7 +14,7 @@ type NavSection = { label: string; items: NavItem[] };
 const sections: NavSection[] = [
   {
     label: "Oversikt",
-    items: [{ href: "/studio", icon: "⌂", label: "Dashboard", exact: true }, { href: "/studio/team", icon: "◌", label: "Team" }, { href: "/studio/companies", icon: "✦", label: "Bedriftsoppsett", adminOnly: true }]
+    items: [{ href: "/studio", icon: "⌂", label: "Dashboard", exact: true }, { href: "/studio/team", icon: "◌", label: "Team" }, { href: "/studio/people", icon: "✦", label: "People & Development" }, { href: "/studio/companies", icon: "✦", label: "Bedriftsoppsett", adminOnly: true }]
   },
   {
     label: "Bygg",
@@ -47,7 +47,7 @@ const sections: NavSection[] = [
  { href: "/studio/news", icon: "▤", label: "Vedøy News" },
  { href: "/studio/account", icon: "◎", label: "Konto og profil" },
       { href: "/studio/vedi", icon: "✦", label: "Vedi AI", locked: true },
-      { href: "/studio/academy", icon: "◇", label: "Academy", locked: true }
+      { href: "/studio/academy", icon: "◇", label: "Academy" }
     ]
   },
   {
