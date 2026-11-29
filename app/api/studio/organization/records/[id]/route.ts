@@ -9,7 +9,7 @@ export async function PATCH(request:Request, {params}:{params:Promise<{id:string
   let liveRole: "owner"|"admin"|"member"|null;
   try { liveRole=await verifyOrgMember(session); } catch { return NextResponse.json({error:"Tilgang kan ikke kontrolleres."},{status:503}); }
   if(!liveRole) return NextResponse.json({error:"Medlemskap finnes ikke."},{status:403});
-  if(!editAllowed(session) || !["owner","admin"].includes(liveRole)) return NextResponse.json({error:"Forbudt."},{status:403});
+  if(!(await organizationAccess(session)).write || !["owner","admin"].includes(liveRole)) return NextResponse.json({error:"Forbudt."},{status:403});
   if(!sameOrigin(request)||!organizationHeaderMatches(request,session.organizationId)) return NextResponse.json({error:"Ugyldig opphav eller organisasjon."},{status:403});
   const parsed=z.object({revision:z.number().int().positive(),record:recordSchema}).safeParse(await request.json().catch(()=>null));
   if(!parsed.success) return NextResponse.json({error:"Ugyldig innhold."},{status:422});
