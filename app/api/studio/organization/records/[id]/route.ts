@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
-import { editAllowed, normalizeTags, organizationHeaderMatches, orgSql, recordSchema, sameOrigin } from "@/lib/organization-records";
+import { editAllowed, normalizeTags, organizationHeaderMatches, orgSql, recordSchema, sameOrigin, verifyOrgMember } from "@/lib/organization-records";
 export const runtime = "nodejs";
 export async function PATCH(request:Request, {params}:{params:Promise<{id:string}>}) {
   const session=await getSession();
   if(!session) return NextResponse.json({error:"Innlogging kreves."},{status:401});
-  if(!editAllowed(session)) return NextResponse.json({error:"Forbudt."},{status:403});
+  let liveRole: "owner"|"admin"|"member"|null;
+  try { liveRole=await verifyOrgMember(session); } catch { return NextResponse.json({error:"Tilgang kan ikke kontrolleres."},{status:503}); }
+  if(!liveRole) return NextResponse.json({error:"Medlemskap finnes ikke."},{status:403});
+  if(!editAllowed(session) || !["owner","admin"].includes(liveRole)) return NextResponse.json({error:"Forbudt."},{status:403});
   if(!sameOrigin(request)||!organizationHeaderMatches(request,session.organizationId)) return NextResponse.json({error:"Ugyldig opphav eller organisasjon."},{status:403});
   const parsed=z.object({revision:z.number().int().positive(),record:recordSchema}).safeParse(await request.json().catch(()=>null));
   if(!parsed.success) return NextResponse.json({error:"Ugyldig innhold."},{status:422});
@@ -33,6 +36,9 @@ export async function PATCH(request:Request, {params}:{params:Promise<{id:string
 export async function GET(_request:Request,{params}:{params:Promise<{id:string}>}) {
   const session=await getSession();
   if(!session) return NextResponse.json({error:"Innlogging kreves."},{status:401});
+  let liveRole: "owner"|"admin"|"member"|null;
+  try { liveRole=await verifyOrgMember(session); } catch { return NextResponse.json({error:"Tilgang kan ikke kontrolleres."},{status:503}); }
+  if(!liveRole) return NextResponse.json({error:"Medlemskap finnes ikke."},{status:403});
   const {id}=await params;
   try {
     const sql=orgSql();
