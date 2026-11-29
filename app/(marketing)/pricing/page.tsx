@@ -20,9 +20,10 @@ export default async function PricingPage() {
   } catch (error) {
     console.error("Pricing page cannot load current prices", error instanceof Error ? error.message : "unknown");
     return <main className="vp-page"><MarketingHeader variant="service" />
+      <nav className="vp-price-nav" aria-label="Prisområder"><a className="vp-primary" href="#growth-priser">Vedøy Growth</a><a className="vp-secondary" href="#andre-tjenester">Studio og andre tjenester</a></nav>
       <GrowthPricingPreview/>
-      <section className="vp-unavailable" id="andre-tjenester"><span>VEDØY STUDIO · PRISER</span><h1>Øvrige tjenestepriser er midlertidig utilgjengelige.</h1>
-      <p>Vi viser ikke utdaterte eller anslåtte priser. Ta kontakt for en oppdatert oversikt.</p>
+      <section className="vp-unavailable" id="andre-tjenester"><span>VEDØY STUDIO · PRISER</span><h2>Nettsider, hosting og IT-hjelp</h2>
+      <p>Be om et uforpliktende pristilbud. Den oppdaterte prislisten er midlertidig utilgjengelig.</p>
       <Link className="vp-primary" href="/#kontakt">Kontakt Vedøy Studio ↗</Link></section>
     </main>;
   }
