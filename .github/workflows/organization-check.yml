@@ -32,6 +32,8 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
       - name: Check secrets and unsafe coding patterns
         run: |
           if grep -R -E '(NEXT_PUBLIC_.*(SECRET|TOKEN)|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)' app/api/studio/organization lib/organization-records.ts; then exit 1; fi
