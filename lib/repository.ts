@@ -190,9 +190,9 @@ export async function getOverview(): Promise<StudioOverview> {
   };
 }
 
-export async function listProjects(): Promise<StudioProject[]> {
+export async function listProjects(organizationId = ORGANIZATION_ID): Promise<StudioProject[]> {
   const sql = getSql();
-  if (!sql) return getDemoStore().projects;
+  if (!sql) return getDemoStore().projects.filter(p => p.organizationId === organizationId);
 
   const rows = await sql<StudioProject[]>`
     select
@@ -208,7 +208,7 @@ export async function listProjects(): Promise<StudioProject[]> {
       monthly_requests as "monthlyRequests",
       created_at as "createdAt"
     from projects
-    where organization_id = ${ORGANIZATION_ID}
+    where organization_id = ${organizationId}
     order by created_at desc
   `;
 
@@ -221,6 +221,7 @@ export async function listProjects(): Promise<StudioProject[]> {
 }
 
 export async function createProject(input: {
+  organizationId?: string;
   name: string;
   framework?: string;
   productionUrl?: string;
@@ -228,7 +229,7 @@ export async function createProject(input: {
   const now = new Date().toISOString();
   const project: StudioProject = {
     id: randomId("prj"),
-    organizationId: ORGANIZATION_ID,
+    organizationId: input.organizationId ?? ORGANIZATION_ID,
     name: input.name.trim(),
     slug: slugify(input.name),
     framework: input.framework?.trim() || "Next.js",
