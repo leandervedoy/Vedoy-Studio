@@ -16,6 +16,10 @@ export const growthModules = [
  {name:"HMS Pro",price:149,detail:"Kvalitet"},
  {name:"Produksjon",price:499,detail:"MRP · fra-pris"}
 ] as const;
+// Free opt-in software extension; never a switch for mandatory baseline security.
+export const growthExtensions = [
+ {id:"shield",name:"Vedøy Shield",price:0,detail:"Sikkerhet og beskyttelse",description:"Tilgjengelige Shield-verktøy uten ekstra abonnementspris. Grunnleggende sikkerhet er alltid inkludert."}
+] as const;
 export const usageRows = [
  ["SMS / stk.","1,50 kr","1,25 kr","1 kr","1 kr","1 kr"],
  ["BankID / signatur","35 kr","32 kr","29 kr","29 kr","29 kr"],
