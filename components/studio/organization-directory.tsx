@@ -22,7 +22,15 @@ const groups: Group[] = [
     entries: [
       { title: "Standarder", description: "Eksisterende prosjektvalg for SSL, backup og Vedi. Disse valgene er foreløpig ikke koblet til varig lagring.", href: "/studio/settings#standarder", status: "Begrenset", keywords: "standards kvalitet rutiner regler" },
       { title: "Etikk og bærekraft", description: "Planlagt: egne verdier, grønne alternativer og etiske retningslinjer.", status: "Planlagt", keywords: "ethics miljø sustainability leverandør samfunnsansvar" },
+      { title: "Lovpålagte krav", description: "Planlagt: versjonerte krav med offisielle kilder, relevansvurdering og beskyttelse mot uautoriserte endringer gjennom Vedøy Shield.", status: "Planlagt", keywords: "lov GDPR personvern tilgjengelighet shield lovkrav" },
       { title: "Revisjon og etterlevelse", description: "Planlagt: avvik, godkjenninger og dokumentert etterlevelse.", status: "Planlagt", keywords: "audit compliance kontroll historikk" }
+    ]
+  },
+  {
+    id: "shield", title: "Sikkerhet med Vedøy Shield", description: "Grunnleggende sikkerhet skal være inkludert i Growth. Utvidet prosjektbeskyttelse blir et valgfritt tillegg.",
+    entries: [
+      { title: "Shield i Growth", description: "Planlagt inkludert i alle Growth-abonnementer: beskyttelse av lovkrav, grunnleggende sikkerhetskontroller og personvernveiledning. Ikke aktivert ennå.", status: "Planlagt", keywords: "shield sikkerhet GDPR integritet tilgang" },
+      { title: "Shield for prosjekter", description: "Planlagt valgfritt prosjektabonnement for overvåking, sårbarhetskontroller og utvidet beskyttelse. Ingen bestilling eller betaling er aktivert.", href: "/studio/projects", status: "Planlagt", keywords: "shield prosjekt abonnement ddos bot sikkerhet" }
     ]
   },
   {
