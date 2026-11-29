@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
-import { editAllowed, normalizeTags, organizationHeaderMatches, orgSql, recordSchema, sameOrigin, verifyOrgMember } from "@/lib/organization-records";
+import { organizationAccess, normalizeTags, organizationHeaderMatches, orgSql, recordSchema, sameOrigin, verifyOrgMember } from "@/lib/organization-records";
 export const runtime = "nodejs";
 export async function PATCH(request:Request, {params}:{params:Promise<{id:string}>}) {
   const session=await getSession();
