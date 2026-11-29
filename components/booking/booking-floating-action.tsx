@@ -19,7 +19,7 @@ export function BookingFloatingAction() {
     window.requestAnimationFrame(() => triggerRef.current?.focus());
   }, []);
 
-  if (pathname === "/booking" || pathname === "/projects/deliver") return null;
+  if (pathname === "/pricing" || pathname === "/projects/growth" || pathname === "/booking" || pathname === "/projects/deliver") return null;
 
   return (
     <>
