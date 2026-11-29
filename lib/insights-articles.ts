@@ -15,6 +15,49 @@ export type InsightArticle = {
 
 export const INSIGHT_ARTICLES: readonly InsightArticle[] = [
   {
+  "slug": "vedoy-access-ny-tilgangsstruktur",
+  "title": "Vedøy introduserer en ny struktur for roller og tilganger",
+  "excerpt": "Vedoy Access samler rollebaserte, hierarkiske og kontekstbaserte tilgangsregler i én modell som er utviklet for å vokse med bedriften.",
+  "category": "Vedoy Growth",
+  "publishedAt": "2026-11-29",
+  "readingMinutes": 4,
+  "author": "Vedoy Insights",
+  "disclosure": "Produktnyhet fra Vedøy. Første sikkerhetsmotor er under utvikling. Full produksjonsintegrasjon, testing og uavhengig sikkerhetsrevisjon gjenstår.",
+  "articleCta": {
+    "eyebrow": "VEDOY GROWTH",
+    "title": "Én struktur som vokser med bedriften",
+    "description": "Utforsk Vedøy Studios tjenester for virksomheter.",
+    "href": "https://vedoystudio.no",
+    "linkText": "Besøk Vedoy Studio"
+  },
+  "sections": [
+    {
+      "heading": "Fra små bedrifter til konsern",
+      "paragraphs": [
+        "Vedøy introduserer utviklingsmodellen Vedoy Unified Access Model (VUAM). Målet er at virksomheter kan starte med enkle roller og gradvis legge til avdelinger, prosjekter og mer detaljerte tilgangsregler uten å måtte bytte system."
+      ]
+    },
+    {
+      "heading": "Inspirasjon fra etablerte modeller",
+      "paragraphs": [
+        "VUAM kombinerer prinsipper fra RBAC, ABAC og relasjonsbasert tilgang. Et visuelt hierarki inspirert av Discord er planlagt, men organisatorisk rang skal ikke automatisk gi tilgang til sensitive opplysninger."
+      ]
+    },
+    {
+      "heading": "Sikkerhet som standard",
+      "paragraphs": [
+        "Den første beslutningsmotoren støtter flere roller, eksplisitt arving, avgrensede rettigheter, utløpstid og betingelser for autentisering. Eksplisitte avslag prioriteres, og tilgang nektes som standard. Motoren avviser forespørsler på tvers av organisasjoner."
+      ]
+    },
+    {
+      "heading": "Hva er neste steg?",
+      "paragraphs": [
+        "Vedøy arbeider videre med administrasjonsgrensesnitt, sentral identitetsintegrasjon, revisjonslogging og håndheving i de enkelte tjenestene. Dette er en introduksjon av strukturen og utviklingsarbeidet, ikke en bekreftelse på at hele systemet er tilgjengelig i produksjon."
+      ]
+    }
+  ]
+},
+  {
     "category": "Kryptografi og sikkerhet",
     "publishedAt": "2026-11-08",
     "author": "Eiolf-Leander Haugsnes Vedøy",
