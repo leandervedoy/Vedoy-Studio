@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { InsightsBrand } from "@/components/insights/insights-brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getInsightArticle, INSIGHT_ARTICLES } from "@/lib/insights-articles";
@@ -20,6 +21,7 @@ export async function generateMetadata({params}: PageProps): Promise<Metadata> {
   if (!found) return {};
   return {
     title: found.title,
+    icons: { icon: "/insights-mark.svg" },
     description: found.excerpt,
     alternates: { canonical: "/insights/"+found.slug },
     openGraph: { title: found.title, description: found.excerpt, type:"article", publishedTime:found.publishedAt }
@@ -31,7 +33,7 @@ export default async function InsightArticlePage({params}: PageProps) {
   if (!found) notFound();
   return <main className={styles.page}>
     <nav className={styles.navigation} aria-label="Hovednavigasjon">
-      <Link href="/insights" className={styles.brand}>VEDØY <span>INSIGHTS</span></Link>
+      <Link href="/insights" className={styles.brand}><InsightsBrand companyName="Vedoy" /></Link>
       <div className={styles.navlinks}><Link href="/news">Nyheter</Link><Link href="/">Vedoy Studio</Link></div>
     </nav>
     <article className={styles.article}>

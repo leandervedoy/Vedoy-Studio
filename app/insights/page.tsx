@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { InsightsBrand } from "@/components/insights/insights-brand";
 import Link from "next/link";
 import { INSIGHT_ARTICLES } from "@/lib/insights-articles";
 import styles from "./insights.module.css";
 
 export const metadata: Metadata = {
   title: "Vedoy Insights – teknologi, handel og utvikling",
+  icons: { icon: "/insights-mark.svg" },
   description: "Praktiske analyser og perspektiver fra Vedøy om teknologi, lokal handel og digitale tjenester.",
   alternates: { canonical: "/insights" },
   openGraph: { title: "Vedoy Insights", description: "Teknologi, handel og digital utvikling – forklart med praktiske eksempler.", type: "website" }
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
 export default function InsightsIndex() {
   return <main className={styles.page}>
     <nav className={styles.navigation} aria-label="Hovednavigasjon">
-      <Link href="/" className={styles.brand}>VEDØY <span>INSIGHTS</span></Link>
+      <Link href="/" className={styles.brand}><InsightsBrand companyName="Vedoy" /></Link>
       <div className={styles.navlinks}><Link href="/news">Nyheter</Link><Link href="/">Vedoy Studio</Link></div>
     </nav>
     <section className={styles.hero}>

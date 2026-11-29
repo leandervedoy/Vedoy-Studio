@@ -49,6 +49,7 @@ const sections: NavSection[] = [
       { href: "/studio/advertize", icon: "◉", label: "Advertize", vedoyOwnerOnly: true },
       { href: "/studio/cashback", icon: "◈", label: "Cashback" },
  { href: "/studio/news", icon: "▤", label: "Vedøy News" },
+      { href: "/studio/insights", icon: "▤", label: "Insights" },
  { href: "/studio/account", icon: "◎", label: "Konto og profil" },
       { href: "/studio/vedi", icon: "✦", label: "Vedi AI", locked: true },
       { href: "/studio/academy", icon: "◇", label: "Academy" }
