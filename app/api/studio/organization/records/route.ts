@@ -1,19 +1,25 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { editAllowed, normalizeTags, organizationHeaderMatches, orgSql, recordSchema, recordSelect, sameOrigin } from "@/lib/organization-records";
+import { editAllowed, normalizeTags, organizationHeaderMatches, orgSql, recordSchema, recordSelect, sameOrigin, verifyOrgMember } from "@/lib/organization-records";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET() {
   const session=await getSession();
   if(!session) return NextResponse.json({error:"Innlogging kreves."},{status:401});
+  let liveRole: "owner"|"admin"|"member"|null;
+  try { liveRole=await verifyOrgMember(session); } catch { return NextResponse.json({error:"Tilgang kan ikke kontrolleres."},{status:503}); }
+  if(!liveRole) return NextResponse.json({error:"Medlemskap finnes ikke."},{status:403});
   try { const records=await recordSelect(orgSql(),session.organizationId); return NextResponse.json({records}); }
   catch { return NextResponse.json({error:"Lagring utilgjengelig. Ingen lokale kopier brukes."},{status:503}); }
 }
 export async function POST(request:Request) {
   const session=await getSession();
   if(!session) return NextResponse.json({error:"Innlogging kreves."},{status:401});
-  if(!editAllowed(session)) return NextResponse.json({error:"Kun administrator kan opprette."},{status:403});
+  let liveRole: "owner"|"admin"|"member"|null;
+  try { liveRole=await verifyOrgMember(session); } catch { return NextResponse.json({error:"Tilgang kan ikke kontrolleres."},{status:503}); }
+  if(!liveRole) return NextResponse.json({error:"Medlemskap finnes ikke."},{status:403});
+  if(!editAllowed(session) || !["owner","admin"].includes(liveRole)) return NextResponse.json({error:"Kun administrator kan opprette."},{status:403});
   if(!sameOrigin(request)||!organizationHeaderMatches(request,session.organizationId)) return NextResponse.json({error:"Ugyldig opphav eller organisasjon."},{status:403});
   const input=recordSchema.safeParse(await request.json().catch(()=>null));
   if(!input.success) return NextResponse.json({error:"Ugyldige felt."},{status:422});
