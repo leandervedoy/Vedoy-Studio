@@ -1,0 +1,24 @@
+.org-directory { display: grid; gap: 1.1rem; max-width: 1080px; }
+.org-directory__tools { display: grid; gap: .85rem; }
+.org-directory__search { display: grid; gap: .35rem; max-width: 38rem; font-weight: 600; }
+.org-directory__search input { width: 100%; padding: .8rem 1rem; border: 1px solid currentColor; border-radius: .65rem; background: transparent; color: inherit; font: inherit; }
+.org-directory__filters { display: flex; gap: .45rem; flex-wrap: wrap; }
+.org-directory__filters button, .org-directory__empty button { border: 1px solid currentColor; border-radius: 999px; padding: .5rem .85rem; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.org-directory__filters button[aria-pressed="true"] { background: var(--studio-accent, #b7ff26); color: #151a15; border-color: transparent; font-weight: 650; }
+.org-directory__count { margin: 0; font-size: .85rem; opacity: .8; }
+.org-directory__group { display: grid; gap: .65rem; }
+.org-directory__group header h2 { font-size: 1.1rem; margin: 0; }
+.org-directory__group header p { margin: .2rem 0 0; font-size: .88rem; }
+.org-directory__entries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.org-directory__entry { display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: .75rem; color: inherit; text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+.org-directory__entry > div { flex: 1; min-width: 0; }
+.org-directory__entry strong { display: block; font-size: .98rem; }
+.org-directory__entry p { font-size: .86rem; line-height: 1.5; margin: .35rem 0 0; }
+.org-directory__entry[href]:hover { border-color: var(--studio-accent, currentColor); }
+.org-directory__status { font-size: .72rem; white-space: nowrap; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 999px; padding: .22rem .45rem; }
+.org-directory__arrow { font-size: 1.2rem; }
+.org-directory__entry--planned { border-style: dashed; }
+.org-directory__empty { padding: 1rem 0; }
+.org-directory :is(a, button, input):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+#organisasjonsprofil, #merkevare, #standarder { scroll-margin-top: 6rem; }
+@media (max-width: 700px) { .org-directory__entries { grid-template-columns: minmax(0, 1fr); } .org-directory__entry { padding: .8rem; flex-wrap: wrap; } }
