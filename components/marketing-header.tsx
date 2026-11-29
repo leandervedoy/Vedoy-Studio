@@ -63,7 +63,7 @@ export function MarketingHeader({ variant = "editorial", initialProfile }: {
       <Image src="/imgs/Logos/Vedoy_Logo_W.png" width={160} height={62} alt="Vedøy" priority />
     </Link>
     <nav id={menuId} className={`marketing-navigation${open ? " is-open" : ""}`} aria-label={t("navigation")}>
-      {links.map(([href, key]) => <Link key={href} href={href} onClick={() => setOpen(false)}>{t(key)}</Link>)}
+      {links.map(([href, key]) => <Link key={href} href={href} className={key === "pricing" ? "marketing-navigation__pricing" : undefined} onClick={() => setOpen(false)}>{t(key)}</Link>)}
     </nav>
     <div className="marketing-header__actions">
       <label className="marketing-language">
