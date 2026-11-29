@@ -14,7 +14,11 @@ type NavSection = { label: string; items: NavItem[] };
 const sections: NavSection[] = [
   {
     label: "Oversikt",
-    items: [{ href: "/studio", icon: "⌂", label: "Dashboard", exact: true }, { href: "/studio/team", icon: "◌", label: "Team" }, { href: "/studio/people", icon: "✦", label: "People & Development" }, { href: "/studio/companies", icon: "✦", label: "Bedriftsoppsett", adminOnly: true }]
+    items: [{ href: "/studio", icon: "⌂", label: "Dashboard", exact: true }]
+  },
+  {
+    label: "Organisasjon",
+    items: [{ href: "/studio/organization", icon: "◌", label: "Organisasjon" }]
   },
   {
     label: "Bygg",
@@ -47,12 +51,11 @@ const sections: NavSection[] = [
  { href: "/studio/news", icon: "▤", label: "Vedøy News" },
  { href: "/studio/account", icon: "◎", label: "Konto og profil" },
       { href: "/studio/vedi", icon: "✦", label: "Vedi AI", locked: true },
-      { href: "/studio/academy", icon: "◇", label: "Academy" }
     ]
   },
   {
     label: "Vedøy administrasjon",
-    items: [{ href: "/studio/vedoy-manager", icon: "✦", label: "Vedøy Manager", vedoyOwnerOnly: true }, { href: "/studio/roles", icon: "♙", label: "Roller og tilganger", adminOnly: true }]
+    items: [{ href: "/studio/vedoy-manager", icon: "✦", label: "Vedøy Manager", vedoyOwnerOnly: true }, { href: "/studio/companies", icon: "✦", label: "Bedriftsregistreringer", adminOnly: true }]
   },
   {
     label: "Utvikle",
@@ -83,7 +86,16 @@ export function StudioShell({
   const [accountOpen, setAccountOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  const searchItems = sections.flatMap((section) => section.items.filter((item) => (!item.vedoyOwnerOnly || userRole === "vedoy_owner") && (!item.adminOnly || userRole === "owner" || userRole === "admin" || userRole === "vedoy_owner")).map((item) => ({ ...item, section: section.label })));
+  const organizationSearch = [
+    { href: "/studio/team", label: "Team og struktur", icon: "◌", section: "Organisasjon" },
+    { href: "/studio/people", label: "People & Development · Medarbeiderutvikling", icon: "✦", section: "Organisasjon" },
+    { href: "/studio/academy", label: "Academy", icon: "◇", section: "Organisasjon" },
+    { href: "/studio/settings#organisasjonsprofil", label: "Organisasjonsprofil", icon: "◎", section: "Organisasjon" },
+    { href: "/studio/settings#standarder", label: "Standarder", icon: "≡", section: "Organisasjon" },
+    { href: "/studio/settings#merkevare", label: "Merkevare · Branding", icon: "◇", section: "Organisasjon" },
+    ...((userRole === "owner" || userRole === "vedoy_owner") ? [{ href: "/studio/roles", label: "Roller og tilganger", icon: "♙", section: "Organisasjon" }] : [])
+  ];
+  const searchItems = [...sections.flatMap((section) => section.items.filter((item) => (!item.vedoyOwnerOnly || userRole === "vedoy_owner") && (!item.adminOnly || userRole === "owner" || userRole === "admin" || userRole === "vedoy_owner")).map((item) => ({ ...item, section: section.label }))), ...organizationSearch];
   const searchResults = searchItems.filter((item) => item.label.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 6);
 
   useEffect(() => {
@@ -161,7 +173,7 @@ export function StudioShell({
               <small>{section.label}</small>
               {section.items.filter((item) => (!item.vedoyOwnerOnly || userRole === "vedoy_owner") && (!item.adminOnly || userRole === "owner" || userRole === "admin" || userRole === "vedoy_owner")).map((item) => {
                 const target = item.locked ? `/studio/locked?module=${encodeURIComponent(item.label)}` : item.href;
-                const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+                const active = item.href === "/studio/organization" ? ["/studio/organization", "/studio/team", "/studio/people", "/studio/roles", "/studio/academy"].some(path => pathname === path || pathname.startsWith(path + "/")) : item.exact ? pathname === item.href : pathname.startsWith(item.href);
                 return (
                   <Link key={item.href} href={target} title={item.label} className={cn(active && "is-active")} onClick={() => setSidebarOpen(false)}>
                     <i>{item.icon}</i><span>{item.label}</span>{item.locked ? <em aria-label="Låst">⌑</em> : active && <b />}
