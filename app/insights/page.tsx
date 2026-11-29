@@ -10,7 +10,11 @@ export const metadata: Metadata = {
   openGraph: { title: "Vedoy Insights", description: "Teknologi, handel og digital utvikling – forklart med praktiske eksempler.", type: "website" }
 };
 
-export default function InsightsIndex() {
+export default async function InsightsIndex({ searchParams }: { searchParams: Promise<{ category?: string | string[] }> }) {
+  const params = await searchParams;
+  const categories = Array.from(new Set(INSIGHT_ARTICLES.map(article => article.category))).sort((a,b) => a.localeCompare(b,"nb"));
+  const selected = typeof params.category === "string" && categories.includes(params.category) ? params.category : "";
+  const articles = INSIGHT_ARTICLES.filter(article => !selected || article.category === selected).slice().sort((a,b) => b.publishedAt.localeCompare(a.publishedAt));
   return <main className={styles.page}>
     <nav className={styles.navigation} aria-label="Hovednavigasjon">
       <Link href="/" className={styles.brand}>VEDØY <span>INSIGHTS</span></Link>
@@ -22,8 +26,12 @@ export default function InsightsIndex() {
       <p className={styles.lead}>Innsikt om teknologi, tjenester og muligheter for små og store virksomheter. Praktisk forklart, uten unødvendig fagspråk.</p>
     </section>
     <section className={styles.feed} aria-label="Publiserte artikler">
-      <div className={styles.sectionTitle}><span>01 / NYESTE ARTIKLER</span><span>{INSIGHT_ARTICLES.length} ARTIKKEL</span></div>
-      {INSIGHT_ARTICLES.map((article) => <article key={article.slug} className={styles.card}>
+      <nav aria-label="Artikkelkategorier" style={{display:"flex",flexWrap:"wrap",gap:12,marginBottom:24}}>
+        <Link href="/insights" aria-current={!selected ? "page" : undefined}>Alle kategorier</Link>
+        {categories.map(category => <Link key={category} href={"/insights?category="+encodeURIComponent(category)} aria-current={selected===category?"page":undefined} style={{fontWeight:selected===category?700:400}}>{category}</Link>)}
+      </nav>
+      <div className={styles.sectionTitle}><span>{selected || '01 / NYESTE ARTIKLER'}</span><span>{articles.length} {articles.length === 1 ? 'ARTIKKEL' : 'ARTIKLER'}</span></div>
+      {articles.map((article) => <article key={article.slug} className={styles.card}>
         <div className={styles.cardTop}><span>{article.category}</span><time dateTime={article.publishedAt}>{new Date(article.publishedAt).toLocaleDateString("nb-NO",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Oslo"})}</time></div>
         <h2><Link href={"/insights/"+article.slug}>{article.title}</Link></h2>
         <p>{article.excerpt}</p>
