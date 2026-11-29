@@ -1,4 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { isIP } from "node:net";
 import { privilegedSupabase } from "@/lib/vedoy-manager";
 
 export const ADVERTIZE_ORIGIN = "https://www.vedoystudio.no";
@@ -14,7 +15,7 @@ export function safeDestination(raw:string):string {
   if (!raw || raw.length>2000 || /[\u0000-\u001f\u007f]/.test(raw)) throw new Error("Ugyldig nettadresse");
   const parsed=new URL(raw);
   if (parsed.protocol!=="https:" || !parsed.hostname.includes(".") || parsed.username || parsed.password ||
-      parsed.port || /(^|\.)localhost$/.test(parsed.hostname) ||
+      parsed.port || isIP(parsed.hostname.replace(/^\[|\]$/g,"")) || /\.(local|internal|test|invalid|onion)$/i.test(parsed.hostname) || /(^|\.)localhost$/.test(parsed.hostname) ||
       /(^|\.)example$/.test(parsed.hostname)) throw new Error("Kun offentlige HTTPS-adresser tillates");
   return parsed.toString();
 }
@@ -40,14 +41,14 @@ export function verifyClick(token:string):{id:string;slot:string;delivery:string
     const received=Buffer.from(bits[1],"base64url");
     if (expected.length!==received.length||!timingSafeEqual(expected,received)) return null;
     const data=JSON.parse(Buffer.from(bits[0],"base64url").toString("utf8")) as {id:string;slot:string;delivery:string;exp:number};
-    if (!data|| typeof data.id!=="string"|| !SLOT_PATTERN.test(data.slot)||
+    if (!data|| typeof data.id!=="string"|| !/^[a-f0-9-]{36}$/i.test(data.id)||typeof data.slot!=="string"|| !SLOT_PATTERN.test(data.slot)||
         !/^[a-f0-9-]{36}$/.test(data.delivery)||!Number.isSafeInteger(data.exp)||
         data.exp<Date.now()||data.exp>Date.now()+15*60*1000) return null;
     return data;
   }catch{return null;}
 }
 export async function eligibleCampaign(slotKey:string):Promise<{campaign:AdCampaign;site:AdSite}|null>{
-  if(!SLOT_PATTERN.test(slotKey))return null;
+  if(process.env.ADVERTIZE_DISABLED==="1"||!SLOT_PATTERN.test(slotKey))return null;
   const supabase=privilegedSupabase();
   const {data:slot,error:slotError}=await supabase.from("advertize_slots").select("key,site_slug,enabled").eq("key",slotKey).maybeSingle();
   if(slotError||!slot?.enabled)return null;
@@ -63,7 +64,7 @@ export async function eligibleCampaign(slotKey:string):Promise<{campaign:AdCampa
   return {campaign:data[index] as AdCampaign,site:site as AdSite};
 }
 export async function activeCampaignById(id:string,slot:string):Promise<AdCampaign|null>{
- if(!/^[0-9a-f-]{36}$/i.test(id)||!SLOT_PATTERN.test(slot))return null;
+ if(process.env.ADVERTIZE_DISABLED==="1"||!/^[0-9a-f-]{36}$/i.test(id)||!SLOT_PATTERN.test(slot))return null;
  const selected=privilegedSupabase();
  const {data,error}=await selected.from("advertize_campaigns").select("*")
    .eq("id",id).eq("slot_key",slot).eq("status","active").eq("house",true).maybeSingle();
