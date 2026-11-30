@@ -27,19 +27,17 @@ export async function GET(request: Request) {
   });
 
   const session = await getSession();
-  if (session) return NextResponse.json({ bookings });
+  if (session) return NextResponse.json({ bookings }, {headers:{"Cache-Control":"private, no-store"}});
 
   // Offentlig kundevisning trenger bare opptatte tidsrom, aldri kontaktinformasjon.
   return NextResponse.json({
     bookings: bookings
       .filter((booking) => booking.status !== "cancelled")
       .map((booking) => ({
-        ...booking,
-        customerName: "Opptatt",
-        customerEmail: "private@vedoy.local",
-        customerPhone: undefined,
-        notes: undefined,
-        customFields: undefined
+        startsAt: booking.startsAt,
+        endsAt: booking.endsAt,
+        status: "confirmed",
+        customerName: "Opptatt"
       }))
   });
 }
