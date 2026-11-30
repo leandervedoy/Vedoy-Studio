@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {ControlMotion} from "./control-motion";
+import {GrowthBrand} from "./growth-brand";
 import {requireSession,isAdminSession} from "@/lib/auth";
 import {getSql} from "@/lib/db";
 import {createControlItem,updateControlStatus} from "@/app/studio/control/actions";
@@ -17,7 +18,7 @@ export async function ControlCenter(){
  const active=items.filter(i=>i.status!=="done"),priorities=active.filter(i=>i.kind==="task"||i.kind==="project"||i.kind==="sale").filter(i=>i.status!=="blocked").sort((a,b)=>score(b)-score(a));
  const metrics=[["Aktive prosjekter",active.filter(i=>i.kind==="project").length],["Åpne oppgaver",active.filter(i=>i.kind==="task").length],["Salgsmuligheter",active.filter(i=>i.kind==="sale").length],["Blokkeringer",active.filter(i=>i.kind==="blocker"||i.status==="blocked").length]];
  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Oslo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
- return <ControlMotion className={styles.root}><header data-growth-motion className={styles.header}><div><p className={styles.kicker}>VEDØY GROWTH 2.0 / KONTROLLSENTER</p><h1>Hva er viktigst i dag?</h1><p>Fra plan til gjennomføring. Én oversikt for virksomheten.</p></div><a href="#new-item" className={styles.button}>+ Ny registrering</a></header>
+ return <ControlMotion className={styles.root}><header data-growth-motion className={styles.header}><div><GrowthBrand/><p className={styles.kicker}>VEDØY GROWTH 2.0 / KONTROLLSENTER</p><h1>Hva er viktigst i dag?</h1><p>Fra plan til gjennomføring. Én oversikt for virksomheten.</p></div><a href="#new-item" className={styles.button}>+ Ny registrering</a></header>
  {!available&&<div role="status" className={styles.notice}>Kontrollsenterets database er ikke tilgjengelig. Ingen eksempeldata vises. Eksisterende tjenester kan fortsatt åpnes nedenfor.</div>}
  <section className={styles.metrics}>{metrics.map(([label,n])=><article data-growth-motion key={label} className={styles.panel}><small>{label}</small><strong>{available?n:"–"}</strong></article>)}</section>
  <section className={styles.grid}><article data-growth-motion className={styles.panel}><h2>Prioriteringer</h2><p>Vektet etter verdi 35 %, gjennomførbarhet 30 %, kompleksitet 15 % og energibehov 20 %.</p>{priorities.slice(0,5).map(i=><div className={styles.item} key={i.id}><div><strong>{i.title}</strong><small>{kinds[i.kind as keyof typeof kinds]}</small></div><b>{score(i)}/100</b></div>)}{available&&!priorities.length&&<p>Ingen prioriteringer registrert.</p>}</article>
