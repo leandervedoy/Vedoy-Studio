@@ -27,8 +27,8 @@ export async function generateMetadata({params}: PageProps): Promise<Metadata> {
     icons: { icon: "/insights-mark.svg" },
     description: found.excerpt,
     alternates: { canonical: "/insights/"+found.slug },
-    openGraph: { title: found.title, description: found.excerpt, type:"article", publishedTime:found.publishedAt, url:"https://vedoystudio.no/insights/"+found.slug, siteName:"Vedoy Insights", locale:"nb_NO", authors:[found.journalist ?? found.author], section:found.category, images:[{url:"https://vedoystudio.no/insights-mark.svg",alt:"Vedoy Insights"}] },
-    twitter: {card:"summary",title:found.title,description:found.excerpt}
+    openGraph: { title: found.title, description: found.excerpt, type:"article", publishedTime:found.publishedAt, url:"https://vedoystudio.no/insights/"+found.slug, siteName:"Vedoy Insights", locale:"nb_NO", authors:[found.journalist ?? found.author], section:found.category, images:[{url:"https://vedoystudio.no/insights/"+found.slug+"/opengraph-image",width:1200,height:630,alt:found.title}] },
+    twitter: {card:"summary_large_image",title:found.title,description:found.excerpt,images:["https://vedoystudio.no/insights/"+found.slug+"/opengraph-image"]}
   };
 }
 
