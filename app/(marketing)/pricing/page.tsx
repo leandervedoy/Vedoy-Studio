@@ -4,6 +4,7 @@ import { MarketingHeader } from "@/components/marketing-header";
 import { PricingExperience } from "@/components/vedoy-pricing/pricing-experience";
 import { listPublishedContent, listPublishedPrices } from "@/lib/vedoy-catalog";
 import "@/app/vedoy-pricing.css";
+import "@/app/pricing-responsive.css";
 import { GrowthPricingPreview } from "@/components/vedoy-pricing/growth-pricing-preview";
 export const metadata: Metadata = { title: "Priser – Vedøy Studio", description: "Sammenlign planlagte Growth-abonnementer og priser for nettside, drift, sikkerhet og IT-hjelp." };
 export const dynamic = "force-dynamic";

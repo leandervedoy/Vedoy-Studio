@@ -1,0 +1,42 @@
+/* Compact pricing overview and touch-friendly module selection. */
+.vp-page .gp-section {
+  width: min(calc(100% - 2rem), 72rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 2.4vw, 2rem);
+}
+.vp-page .gp-map {
+  max-width: 42rem;
+  min-height: 19rem;
+  margin-block: 1rem;
+}
+.vp-page .vp-price-nav .vp-primary { color: white; }
+
+@media (max-width: 700px) {
+  .vp-page .gp-section {
+    width: calc(100% - 1rem);
+    padding: .75rem;
+  }
+  .vp-page .gp-flow-top > *,
+  .vp-page .gp-flow select {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .vp-page .gp-map {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+    min-height: auto;
+    background: none;
+  }
+  .vp-page .gp-map svg,
+  .vp-page .gp-hub { display: none; }
+  .vp-page .gp-node {
+    position: static;
+    transform: none;
+    width: 100%;
+    min-height: 3.25rem;
+    font-size: .875rem;
+  }
+  .vp-page .gp-node small { font-size: .75rem; }
+  .vp-page .gp-head h2 { text-wrap: balance; }
+}
