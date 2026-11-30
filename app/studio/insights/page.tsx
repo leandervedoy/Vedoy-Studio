@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StockCatalog } from "@/components/insights/stock-catalog";
 import { requireSession, isAdminSession } from "@/lib/auth";
 import { getSql } from "@/lib/db";
 import { InsightsBrand } from "@/components/insights/insights-brand";
@@ -28,6 +29,7 @@ export default async function GrowthInsightsPage() {
  {!available && <p role="status">Artikkeladministrasjon og profilinnstillinger er ikke tilgjengelige. Kontroller databasemigrasjonen.</p>}
  {available && isAdminSession(session) && <form action={saveInsightsColor} style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap",marginTop:24}}><label htmlFor="insights-color">Profilfarge</label><input id="insights-color" name="color" type="color" defaultValue={color ?? "#637ee9"} /><button type="submit">Lagre farge</button></form>}
  </section>
+ {isAdminSession(session) && <StockCatalog />}
  {available && <section className="studio-panel"><h2>Artikler</h2>
  {isAdminSession(session) && <form action={createInsightsArticle} style={{display:"grid",gap:12,marginBottom:24}}><label htmlFor="insights-title">Tittel</label><input id="insights-title" name="title" required maxLength={200}/><label htmlFor="insights-body">Innhold</label><textarea id="insights-body" name="body" required maxLength={50000} rows={8}/><button type="submit">Lagre kladd</button></form>}
  {articles.length === 0 && <p>Ingen artikler ennå.</p>}
