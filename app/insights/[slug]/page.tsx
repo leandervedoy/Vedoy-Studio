@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { InsightsBrand } from "@/components/insights/insights-brand";
+import { InsightsNav } from "@/components/insights/insights-nav";
+import { ReaderShell } from "@/components/insights/reader-shell";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getInsightArticle, INSIGHT_ARTICLES } from "@/lib/insights-articles";
@@ -31,11 +32,8 @@ export async function generateMetadata({params}: PageProps): Promise<Metadata> {
 export default async function InsightArticlePage({params}: PageProps) {
   const found = getInsightArticle((await params).slug);
   if (!found) notFound();
-  return <main className={styles.page}>
-    <nav className={styles.navigation} aria-label="Hovednavigasjon">
-      <Link href="/insights" className={styles.brand}><InsightsBrand companyName="Vedoy" /></Link>
-      <div className={styles.navlinks}><Link href="/news">Nyheter</Link><Link href="/">Vedoy Studio</Link></div>
-    </nav>
+  return <ReaderShell article>
+    <InsightsNav />
     <article className={styles.article}>
       <Link href="/insights" className={styles.back}>← Alle innsikter</Link>
       <div className={styles.articleMeta}><span>{found.category}</span><time dateTime={found.publishedAt}>{new Date(found.publishedAt).toLocaleDateString("nb-NO",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Oslo"})}</time><span>{found.readingMinutes} min lesing</span></div>
@@ -59,5 +57,5 @@ export default async function InsightArticlePage({params}: PageProps) {
       <div className={styles.disclosure}>{found.disclosure ?? "Vedoy Deliver omtales som en pilot; teksten er ikke en bekreftelse på at ekte leveringstjenester eller utbetalinger er aktive."}</div>
     </article>
     <footer className={styles.footer}><Link href="/insights">← Flere artikler</Link><Link href="/">Vedoy Studio</Link></footer>
-  </main>;
+  </ReaderShell>;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { InsightsBrand } from "@/components/insights/insights-brand";
+import { InsightsNav } from "@/components/insights/insights-nav";
+import { ReaderShell } from "@/components/insights/reader-shell";
 import Link from "next/link";
 import { INSIGHT_ARTICLES } from "@/lib/insights-articles";
 import styles from "./insights.module.css";
@@ -13,11 +14,8 @@ export const metadata: Metadata = {
 };
 
 export default function InsightsIndex() {
-  return <main className={styles.page}>
-    <nav className={styles.navigation} aria-label="Hovednavigasjon">
-      <Link href="/" className={styles.brand}><InsightsBrand companyName="Vedoy" /></Link>
-      <div className={styles.navlinks}><Link href="/news">Nyheter</Link><Link href="/">Vedoy Studio</Link></div>
-    </nav>
+  return <ReaderShell>
+    <InsightsNav />
     <section className={styles.hero}>
       <p className={styles.eyebrow}>VEDOY INSIGHTS / PERSPEKTIVER OG ANALYSE</p>
       <h1>Ideer som gjør<br /><em>en forskjell.</em></h1>
@@ -33,5 +31,5 @@ export default function InsightsIndex() {
       </article>)}
     </section>
     <footer className={styles.footer}><span>VEDOY INSIGHTS / EN DEL AV VEDØY</span><Link href="https://vedoy-deliver.vercel.app">Oppdag Vedoy Deliver ↗</Link></footer>
-  </main>;
+  </ReaderShell>;
 }
