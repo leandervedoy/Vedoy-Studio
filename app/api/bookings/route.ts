@@ -17,27 +17,31 @@ export async function GET(request: Request) {
   const serviceId = url.searchParams.get("serviceId");
   const staffId = url.searchParams.get("staffId");
 
+  const session = await getSession();
   const bookings = (await listBookings()).filter((booking) => {
     if (from && new Date(booking.endsAt) <= new Date(from)) return false;
     if (to && new Date(booking.startsAt) >= new Date(to)) return false;
-    if (status && status !== "all" && booking.status !== status) return false;
-    if (serviceId && serviceId !== "all" && booking.serviceId !== serviceId) return false;
-    if (staffId && staffId !== "all" && booking.staffId !== staffId) return false;
+    if (session && status && status !== "all" && booking.status !== status) return false;
+    if (session && serviceId && serviceId !== "all" && booking.serviceId !== serviceId) return false;
+    if (session && staffId && staffId !== "all" && booking.staffId !== staffId) return false;
     return true;
   });
 
-  const session = await getSession();
   if (session) return NextResponse.json({ bookings }, {headers:{"Cache-Control":"private, no-store"}});
 
   // Offentlig kundevisning trenger bare opptatte tidsrom, aldri kontaktinformasjon.
   return NextResponse.json({
     bookings: bookings
       .filter((booking) => booking.status !== "cancelled")
-      .map((booking) => ({
+      .map((booking, index) => ({
+        id: "busy-" + index,
+        serviceId: "busy",
         startsAt: booking.startsAt,
         endsAt: booking.endsAt,
         status: "confirmed",
-        customerName: "Opptatt"
+        customerName: "Opptatt",
+        customerEmail: "",
+        createdAt: booking.startsAt
       }))
   });
 }
