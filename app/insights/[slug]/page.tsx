@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ShareArticle } from "@/components/insights/share-article";
+import { ArticleJsonLd } from "@/components/insights/article-json-ld";
 import { InsightsNav } from "@/components/insights/insights-nav";
 import { ReaderShell } from "@/components/insights/reader-shell";
 import Link from "next/link";
@@ -25,7 +27,8 @@ export async function generateMetadata({params}: PageProps): Promise<Metadata> {
     icons: { icon: "/insights-mark.svg" },
     description: found.excerpt,
     alternates: { canonical: "/insights/"+found.slug },
-    openGraph: { title: found.title, description: found.excerpt, type:"article", publishedTime:found.publishedAt }
+    openGraph: { title: found.title, description: found.excerpt, type:"article", publishedTime:found.publishedAt, url:"https://vedoystudio.no/insights/"+found.slug, siteName:"Vedoy Insights", locale:"nb_NO", authors:[found.journalist ?? found.author], section:found.category, images:[{url:"https://vedoystudio.no/insights-mark.svg",alt:"Vedoy Insights"}] },
+    twitter: {card:"summary",title:found.title,description:found.excerpt}
   };
 }
 
@@ -35,10 +38,12 @@ export default async function InsightArticlePage({params}: PageProps) {
   return <ReaderShell article>
     <InsightsNav />
     <article className={styles.article}>
+      <ArticleJsonLd title={found.title} description={found.excerpt} url={"https://vedoystudio.no/insights/"+found.slug} datePublished={found.publishedAt} author={found.journalist ?? found.author} publisher="Vedoy Insights" category={found.category}/>
       <Link href="/insights" className={styles.back}>← Alle innsikter</Link>
       <div className={styles.articleMeta}><span>{found.category}</span><time dateTime={found.publishedAt}>{new Date(found.publishedAt).toLocaleDateString("nb-NO",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Oslo"})}</time><span>{found.readingMinutes} min lesing</span></div>
       <h1>{found.title}</h1>
       <p className={styles.articleLead}>{found.excerpt}</p>
+      <ShareArticle title={found.title} url={"https://vedoystudio.no/insights/"+found.slug}/>
       <p className={styles.byline}>{found.editor && found.editor === (found.journalist ?? found.author) ? <>Journalist og ansvarlig redaktør: {found.editor}<br /></> : <>{(found.journalist ?? found.author) === "Vedoy Insights" ? "Redaksjon: " : "Journalist: "}{found.journalist ?? found.author}<br />{found.editor ? <>Ansvarlig redaktør: {found.editor}<br /></> : null}</>}Publisert: <time dateTime={found.publishedAt}>{new Date(found.publishedAt).toLocaleDateString("nb-NO",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Oslo"})}</time></p>
       {found.slug === "hva-er-kvanteteknologi-forklart-uten-mysterier" ? (
         <QuantumInteractiveArticle sections={found.sections} />
