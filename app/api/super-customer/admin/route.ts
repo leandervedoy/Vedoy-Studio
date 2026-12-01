@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { managerDecision } from "@/lib/vedoy-owner-access.mjs";
@@ -46,4 +47,24 @@ export async function PATCH(request:Request){
   }
   return NextResponse.json({ok:true},{headers});
  }catch{return NextResponse.json({error:"Beslutningen kunne ikke lagres."},{status:503,headers})}
+}
+
+export async function POST(request:Request){
+ try{
+  const session=await getSession(),issuer=accountId(session);
+  if(managerDecision(session)!=="allow"||!issuer)return forbidden();
+  const raw=await request.text();
+  if(raw.length>1024)return NextResponse.json({error:"For stor forespørsel."},{status:413,headers});
+  let data:{email?:unknown;verified?:unknown};
+  try{data=JSON.parse(raw)}catch{return NextResponse.json({error:"Ugyldig JSON."},{status:400,headers})}
+  const email=typeof data?.email==="string"?data.email.trim().toLowerCase():"";
+  if(data?.verified!==true||email.length>254||!/^\S+@\S+\.\S+$/.test(email))
+    return NextResponse.json({error:"Bekreft at kunden oppfyller kjøpskravene, og angi gyldig e-post."},{status:400,headers});
+  const code=randomBytes(16).toString("hex").toUpperCase();
+  const hash=createHash("sha256").update(code).digest("hex");
+  const sql=await superCustomerDb();
+  const [invite]=await sql`INSERT INTO studio_super_customer_invites(code_hash,recipient_email,issued_by,expires_at)
+    VALUES(${hash},${email},${issuer},now()+interval '90 days') RETURNING expires_at`;
+  return NextResponse.json({code,email,expiresAt:invite.expires_at},{headers});
+ }catch{return NextResponse.json({error:"Invitasjonen kunne ikke opprettes."},{status:503,headers})}
 }
