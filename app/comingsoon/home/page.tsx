@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { InsightsPreview } from "@/components/insights/insights-preview";
 import { studioProducts } from "@/lib/products";
 import { MULTISITE_SECTORS } from "@/lib/multisite";
 import Showcase from "./showcase";
@@ -29,13 +30,28 @@ const development=[
 ];
 const shield=["Sikkerhet","Personvern","Universell utforming","Lovkrav per land","Policyer og avtaler","Lisenser og rettigheter","Overvåking og dokumentasjon"];
 
+const projects = [
+  {
+    name: "Vedøy Collective",
+    domain: "vedoycollective.no",
+    description: "Nettbutikk for klær og tidsbegrensede kolleksjoner.",
+    image: "/projects/vedoy-collective.jfif",
+  },
+  {
+    name: "Vedøy Assist",
+    domain: "vedoyassist.no",
+    description: "Nettside for personlig IT-hjelp med timebestilling.",
+    image: "/projects/vedoy-assist.png",
+  },
+];
+
 export default function ComingSoonHome(){
  return <main className={s.page} lang="nb">
   <a className={s.skip} href="#innhold">Hopp til innhold</a>
   <div className={s.preview}><span>VEDØY / FORHÅNDSVISNING</span><Link href="/">Til dagens forside ↗</Link></div>
   <header className={s.header}>
    <Link href="/comingsoon/home" className={s.brand} aria-label="Vedøy Studio"><Image src="/imgs/Logos/Vedoy_Logo_W.png" width={104} height={40} alt="Vedøy" priority/><span>STUDIO</span></Link>
-   <nav aria-label="Hovedmeny"><a href="#utvikling">Utvikling</a><a href="#produkter">Produkter</a><a href="#multisite">MultiSite</a><a href="#okosystem">Økosystem</a><a href="#shield">Shield</a><Link href="/insights">Insights</Link></nav>
+   <nav aria-label="Hovedmeny"><a href="#utvikling">Utvikling</a><a href="#produkter">Produkter</a><a href="#multisite">MultiSite</a><a href="#okosystem">Økosystem</a><a href="#shield">Shield</a><a href="#prosjekter">Prosjekter</a><a href="#insights">Insights</a></nav>
    <Link className={s.primary} href={contact}>Bestill en samtale ↗</Link>
   </header>
   <section id="innhold" className={s.hero}>
@@ -54,6 +70,35 @@ export default function ComingSoonHome(){
   <section id="utvikling" className={s.section}><div className={s.heading}><div><p className={s.kicker}>01 / SKREDDERSYDD UTVIKLING</p><h2>Vi bygger det<br/>du trenger.</h2></div><p>Vi tilpasser teknologien til deg – ikke deg til teknologien. Fra idé og design til lansering og videre utvikling.</p></div>
    <div className={s.grid}>{development.map(([n,title,desc,href,cta])=><article className={s.card} key={n}><small>{n} / UTVIKLING</small><h3>{title}</h3><p>{desc}</p><Link href={href}>{cta} ↗</Link></article>)}</div>
   </section>
+  <section id="prosjekter" className={s.section} aria-labelledby="project-heading">
+   <div className={s.heading}>
+    <div>
+     <p className={s.kicker}>EGNE PROSJEKTER</p>
+     <h2 id="project-heading">Se hva vi har bygget.</h2>
+    </div>
+   </div>
+   <div className={s.projects}>
+    {projects.map((project) => (
+     <article className={s.project} key={project.domain}>
+      <div className={s.projectImage}>
+       <Image
+        src={project.image}
+        alt=""
+        fill
+        sizes="(max-width: 650px) 95vw, (max-width: 1320px) 45vw, 590px"
+       />
+      </div>
+      <div className={s.projectDetails}>
+       <h3>{project.name}</h3>
+       <p>{project.description}</p>
+       <a href={`https://${project.domain}/`}>
+        {project.domain} <span aria-hidden="true">↗</span>
+       </a>
+      </div>
+     </article>
+    ))}
+   </div>
+  </section>
   <section id="multisite" className={s.section}><div className={s.multisite}><div><p className={s.kicker}>02 / VEDØY MULTISITE</p><h2>Se din neste<br/>nettside.</h2><p>Velg bransje, utforsk en personlig demo og velg funksjonene du trenger. Veiviseren bruker publiserte priser der de er tilgjengelige, og lar deg be om et uforpliktende tilbud.</p><div className={s.actions}><Link className={s.primary} href="/multisite">Lag din nettside ↗</Link><Link className={s.outline} href="/yrker">Alle bransjer ↗</Link></div></div><div className={s.sectors}>{MULTISITE_SECTORS.map(item=><Link key={item.id} href={"/multisite?tema="+encodeURIComponent(item.id)}><span aria-hidden="true">{item.icon}</span>{item.name}<span aria-hidden="true">↗</span></Link>)}</div></div></section>
   <section id="produkter" className={s.dark}><div className={s.section}><div className={s.heading}><div><p className={s.kicker}>03 / SAAS OG BEDRIFTSPLATTFORM</p><h2>Én bedrift.<br/><em>Én samlet oversikt.</em></h2></div><p>Bruk det vi allerede har bygget. Growth samler bedriftsverktøy og gir deg en vei fra enkeltstående tjenester til en sammenhengende arbeidsflate.</p></div>
    <div className={s.growth}><div><p className={s.kicker}>VEDOY GROWTH / BETA</p><h3>Ta kontroll over bedriften.</h3><p>Kunder, team, oppgaver, booking og mer – i ett arbeidsområde. Velg de modulene du trenger.</p><div className={s.actions}><Link className={s.primary} href="/tjenester/vedoy-growth">Utforsk Growth ↗</Link><Link className={s.secondary} href="/studio">Åpne Studio ↗</Link></div></div><div className={s.dashboard}><small>ILLUSTRASJON / MODULER</small>{["Kunder og CRM","Prosjekter og oppgaver","Booking og kalender","Academy og People","Insights","Markedsføring","Automatisering","PBX og økonomi"].map((x,i)=><div key={x}><span>{String(i+1).padStart(2,"0")}</span>{x}<b>↗</b></div>)}</div></div>
@@ -63,7 +108,8 @@ export default function ComingSoonHome(){
    <div className={s.ecosystem}><div className={s.ecoTitle}><span>◇</span><strong>Vedoy Shield</strong><small>Trygghetslaget på tvers av økosystemet</small></div><div className={s.grid}>{groups.map(g=><details key={g.title} className={s.detail}><summary><strong>{g.title}</strong><small>{g.desc}</small></summary><div className={s.productList}>{g.ids.map(id=>{const p=studioProducts.find(x=>x.id===id);return p?<Link key={id} href={p.href}><span>{id==="canvas"?"Vedøy Infinite Canvas":p.name}</span><small>{status[p.status]??p.status}</small></Link>:null})}{g.roadmap.map(x=><div key={x}><span>{x}</span><small>Se roadmap</small></div>)}</div></details>)}</div><p className={s.note}>Status for katalogprodukter kommer fra eksisterende produktregister. Roadmap viser produktretning; tilgjengelighet og integrasjoner må bekreftes.</p></div>
   </section>
   <section id="shield" className={s.shield}><div className={s.section}><div className={s.heading}><div><p className={s.kicker}>05 / VEDOY SHIELD</p><h2>Trygghet i<br/>alt vi gjør.</h2></div><p>Shield er vårt felles sikkerhetslag. Vi utvikler det videre for å gi virksomheter bedre oversikt over digitale risikoer, tilgjengelighet og relevante lovkrav.</p></div><div className={s.chips}>{shield.map(x=><span key={x}>◇ {x}</span>)}</div><p className={s.note}>Eksisterende webbeskyttelse er et utgangspunkt. Utvidede kontroller er planlagt; Shield er ikke en juridisk godkjenning eller garanti for etterlevelse.</p></div></section>
-  <section id="showcase" className={s.section}><div className={s.heading}><div><p className={s.kicker}>06 / SHOWCASE OG INSIGHTS</p><h2>Ikke bare se.<br/>Prøv det.</h2></div><p>Opplev hvordan interaktive artikler, apper og visualiseringer kan gjøre kompliserte temaer enklere.</p></div><Showcase/><div className={s.grid}><article className={s.card}><h3>Interaktive artikler</h3><p>Teknologi, handel og digitale muligheter.</p><Link href="/insights">Les Insights ↗</Link></article><article className={s.card}><h3>Bransjedemoer</h3><p>Se hvordan nettsider kan tilpasses ulike virksomheter.</p><Link href="/yrker">Utforsk demoene ↗</Link></article><article className={s.card}><h3>Test Booking</h3><p>Prøv en eksisterende produktdemo.</p><Link href="/booking">Åpne demo ↗</Link></article></div></section>
+  <section id="showcase" className={s.section}><div className={s.heading}><div><p className={s.kicker}>06 / INTERAKTIVE DEMOER</p><h2>Ikke bare se.<br/>Prøv det.</h2></div><p>Prøv en bransjedemo, test booking eller regn på hva manuell administrasjon koster.</p></div><Showcase/><div className={s.projects}><article className={s.card}><h3>Bransjedemoer</h3><p>Se hvordan nettsider kan tilpasses ulike virksomheter.</p><Link href="/yrker">Utforsk demoene ↗</Link></article><article className={s.card}><h3>Test Booking</h3><p>Prøv en eksisterende produktdemo.</p><Link href="/booking">Åpne demo ↗</Link></article></div></section>
+  <InsightsPreview />
   <section className={s.closing}><p className={s.kicker}>07 / KOM I GANG</p><h2>Vi vokser med deg.</h2><p>Start med en idé, en nettside eller ett verktøy. Vi hjelper deg videre.</p><Link className={s.primary} href={contact}>Bestill en samtale ↗</Link></section>
   <footer className={s.footer}><span>VEDØY STUDIO / BYGG · SAMLE · VOKS</span><Link href="/">Dagens forside</Link><Link href="/pricing">Priser</Link><Link href="/insights">Insights</Link><Link href={contact}>Kontakt</Link></footer>
  </main>
