@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { GrowthAndroidDownload } from "@/components/growth-android-download";
 import { Analytics } from "@vercel/analytics/next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
@@ -34,7 +35,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale = await getLocale();
   return (
     <html lang={locale}>
-      <body><NextIntlClientProvider>{children}</NextIntlClientProvider><Analytics /></body>
+      <body><NextIntlClientProvider><GrowthAndroidDownload />{children}</NextIntlClientProvider><Analytics /></body>
     </html>
   );
 }
