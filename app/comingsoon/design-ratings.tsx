@@ -35,7 +35,7 @@ export function DesignRatings({initialConcept="cinematic",allowSelection=false}:
   const [membership,setMembership]=useState<Membership>("none");
   const [ownRatings,setOwnRatings]=useState<OwnRating[]>([]);
   const [honest,setHonest]=useState(false);
-  useEffect(()=>{const own=ownRatings.find(r=>r.concept===concept);setRatings(own?Object.fromEntries(criteria.map(({key})=>[key,Number(own[key])])) as Scores:empty());setFeedback("");setSuccess(false);setHonest(false)},[concept,ownRatings]);
+  useEffect(()=>{const own=ownRatings.find(r=>r.concept===concept);setRatings(own?Object.fromEntries(criteria.map(({key})=>[key,Number(own[key])])) as Scores:empty());},[concept,ownRatings]);
   useEffect(()=>{
     const controller=new AbortController();
     fetch("/api/design-ratings",{cache:"no-store",signal:controller.signal}).then(async response=>{
@@ -53,14 +53,14 @@ export function DesignRatings({initialConcept="cinematic",allowSelection=false}:
       const response=await fetch("/api/design-ratings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({concept,ratings,honestReview:honest})});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"Kunne ikke lagre vurderingen.");
-      setResults(data.results);setLoadError("");setSuccess(true);setFeedback("Takk! Vurderingen er registrert. Du kan endre den senere i samme nettleser.");
+      setResults(data.results);setOwnRatings(old=>[...old.filter(r=>r.concept!==concept),{concept,...ratings}]);setLoadError("");setSuccess(true);setHonest(false);setFeedback("Takk! Vurderingen er registrert. Du kan oppdatere den senere med samme Vedøy-konto.");
     }catch(e){setFeedback(e instanceof Error?e.message:"Kunne ikke lagre vurderingen. Prøv igjen.")}
     finally{setBusy(false)}
   }
   return <section id="vurdering" className={s.review} aria-labelledby="review-title">
     <div className={s.intro}><p className={s.kicker}>OPEN DESIGN REVIEW / 01–05</p><h2 id="review-title">Din mening former fremtiden.</h2><p>Vurder designforslaget i seks kategorier. Vurderinger er forbeholdt godkjente Super Kunder. Navnet ditt vises ikke i resultatene.</p></div>
     {loading?<p role="status">Kontrollerer medlemsstatus …</p>:membership!=="approved"?<div className={s.form}><p><strong>Super Kunde</strong></p><p>Du må ha et godkjent medlemskap for å gi stjerner. Krav: over tre måneder som kunde hos Vedøy Collective, minst fem kjøpte plagg og ærlige vurderinger.</p><p>{membership==="pending"?"Søknaden din venter på behandling.":membership==="revoked"?"Medlemskapet er trukket tilbake.":membership==="rejected"?"Søknaden er ikke godkjent. Du kan søke på nytt.":""}</p><Link href={authenticated?"/studio/super-customer":"/login?next=/studio/super-customer"}>{authenticated?"Se medlemsstatus / søk →":"Logg inn for å søke →"}</Link></div>:<form onSubmit={submit} className={s.form}>
-      {allowSelection&&<div className={s.choose}><label htmlFor="rating-concept">Designforslag</label><select id="rating-concept" value={concept} onChange={e=>setConcept(e.target.value as Concept)} disabled={busy}>{concepts.map(c=><option value={c.id} key={c.id}>{c.label}</option>)}</select></div>}
+      {allowSelection&&<div className={s.choose}><label htmlFor="rating-concept">Designforslag</label><select id="rating-concept" value={concept} onChange={e=>{setConcept(e.target.value as Concept);setFeedback("");setSuccess(false);setHonest(false)}} disabled={busy}>{concepts.map(c=><option value={c.id} key={c.id}>{c.label}</option>)}</select></div>}
       <p className={s.selected}>Du vurderer <strong>{concepts.find(c=>c.id===concept)?.label}</strong></p>
       <div className={s.criteria}>{criteria.map(({key,label,help})=><fieldset key={key} className={s.criterion} disabled={busy}>
         <legend>{label}</legend><p>{help}</p>
