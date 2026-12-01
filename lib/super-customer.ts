@@ -20,6 +20,16 @@ export async function superCustomerDb() {
     reviewed_by text,
     CHECK (status <> 'approved' OR (first_purchase_on IS NOT NULL AND verified_garments IS NOT NULL AND verified_garments>=5))
   )`;
+  await sql`CREATE TABLE IF NOT EXISTS studio_super_customer_invites (
+    code_hash text PRIMARY KEY,
+    recipient_email text NOT NULL,
+    issued_by text NOT NULL,
+    issued_at timestamptz NOT NULL DEFAULT now(),
+    expires_at timestamptz NOT NULL,
+    redeemed_by text,
+    redeemed_at timestamptz
+  )`;
+  await sql`CREATE INDEX IF NOT EXISTS studio_super_customer_invites_email_idx ON studio_super_customer_invites(recipient_email)`;
   await sql`CREATE TABLE IF NOT EXISTS studio_super_customer_design_ratings (
     concept text NOT NULL CHECK (concept IN ('cinematic','nordic','lab')),
     user_id text NOT NULL REFERENCES studio_super_customers(user_id) ON DELETE CASCADE,
