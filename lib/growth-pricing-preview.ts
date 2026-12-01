@@ -1,10 +1,10 @@
 // Proposed pricing, not a live billing catalog. Values are NOK excluding VAT.
 export const growthPlans = [
- {name:"Free", price:0, storage:"1 GB", audience:"Lær systemet og start gratis"},
- {name:"Growth", price:29, storage:"5 GB", audience:"Enkeltpersonforetak"},
- {name:"Plus", price:99, storage:"10 GB", audience:"Virksomheter i vekst"},
- {name:"Business", price:399, storage:"100 GB", audience:"Små og mellomstore bedrifter"},
- {name:"Enterprise", price:1499, storage:"500 GB", audience:"Større virksomheter · fra-pris"}
+ {name:"Free", price:0, storage:"1 GB", audience:"Lær systemet og start gratis", highlight:"Lokal PDF-signering"},
+ {name:"Growth", price:29, storage:"5 GB", audience:"Enkeltpersonforetak", highlight:"Egen logo og reklamefri bruk"},
+ {name:"Plus", price:99, storage:"10 GB", audience:"Virksomheter i vekst", highlight:"Lavere SMS- og signaturpris"},
+ {name:"Business", price:399, storage:"100 GB", audience:"Små og mellomstore bedrifter", highlight:"Avanserte godkjenninger"},
+ {name:"Enterprise", price:1499, storage:"500 GB", audience:"Større virksomheter · fra-pris", highlight:"Konsernadministrasjon"}
 ] as const;
 export const growthModules = [
  {name:"Infinite Canvas",price:0,detail:"Dokumentasjon"},
