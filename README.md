@@ -1,22 +1,12 @@
-# Vedøy Studio Full-stack
+# Vedøy Studio / Growth
 
-Et stort Next.js-prosjekt som samler flest mulig av Vedøy-idéene i én sammenhengende og visuelt gjennomført plattform:
+**Growth er hovedprogramvaren**, og Vedoy-Studio er repoet for hovedversjonen av Growth på `/studio` og Vedøy Studio-nettstedet.
 
-- Vedøy Domains
-- Vedøy Hosting og prosjektoversikt
-- Vedøy Builder-prototype
-- Vedøy Booking-pakken
-- Vedøy Canvas med visuelle arbeidsbøker, sider og deling
-- Vedøy CRM
-- Vedøy E-post-prototype
-- Vedøy Statistics
-- Vedi AI
-- Vedøy Academy
-- People & Development: ansattprofiler, interne kompetanseprofiler, personlige utviklingsmål og varig Academy-fremdrift
-- API-nøkler og utviklerdokumentasjon
-- Databaseoversikt
-- Overvåkning
-- Vedøy Assist
+Growth inneholder blant annet **Shield**, **Server Manager** og **Monetize**, med egne funksjoner og underprosjekter. CRM, prosjekter, booking, organisasjon, People & Development, Academy og innholdsarbeidsflater er også deler av Growth. Studio bruker dessuten separate Vedøy-tjenester gjennom API-er, innbygging og innlogging.
+
+**[Se hele prosjektstrukturen og integrasjonene i `projects/`](projects/README.md).** Der beskrives hvilke repoer som brukes, hvordan de kobles sammen, hva som fortsatt ligger lokalt, og hva som er planlagt. VeDo er dokumentert som et eget nettavisprosjekt; repo-opprettelsen avventer GitHub-tilgang.
+
+Denne oversikten erstatter den flate prosjektlisten. De tekniske oppsettsinstruksjonene nedenfor gjelder fortsatt.
 
 ## 1. Start prosjektet
 
