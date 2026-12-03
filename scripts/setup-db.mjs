@@ -13,7 +13,7 @@ if (!url) {
 const sql = postgres(url, {
   max: 1,
   prepare: false,
-  ssl: url.includes("localhost") ? false : "require"
+  ssl: process.env.DATABASE_SSL === "false" || url.includes("localhost") || url.includes("@db:") ? false : "require"
 });
 
 try {

@@ -20,6 +20,7 @@ export function HostingConfigurator({ initialDomain = "", initialDomainMode = "e
   const [domainMessage, setDomainMessage] = useState("");
   const [checkingDomain, setCheckingDomain] = useState(false);
   const [requestState, setRequestState] = useState<"idle" | "loading" | "sent">("idle");
+  const [orderId, setOrderId] = useState("");
   const [error, setError] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [customer, setCustomer] = useState({ name: "", company: "", email: "", phone: "", details: "" });
@@ -73,8 +74,9 @@ export function HostingConfigurator({ initialDomain = "", initialDomainMode = "e
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...selection, ...customer, accepted: true })
       });
-      const data = await response.json() as { error?: string };
+      const data = await response.json() as { error?: string; id?: string };
       if (!response.ok) throw new Error(data.error || "Forespørselen kunne ikke lagres.");
+      setOrderId(data.id || "");
       setRequestState("sent");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Forespørselen kunne ikke lagres.");
@@ -87,7 +89,7 @@ export function HostingConfigurator({ initialDomain = "", initialDomainMode = "e
       <div className="hosting-configurator__heading">
         <p className="editorial-kicker lime">KONFIGURER LØSNINGEN</p>
         <h2>Bygg riktig<br /><em>kapasitet.</em></h2>
-        <p>Dette er en uforpliktende forespørsel. Hosting og domene blir aldri kjøpt eller registrert automatisk fra dette skjemaet. Vi går gjennom behov, pris og levering med deg først.</p>
+        <p>Når du sender inn, registreres bestillingen sikkert i Vedøy Studio sitt ordresystem. Ingen kort belastes, og hosting eller domene blir ikke kjøpt før vi har avklart løsning, pris og levering med deg.</p>
       </div>
 
       <div className="hosting-configurator__panel">
@@ -138,10 +140,10 @@ export function HostingConfigurator({ initialDomain = "", initialDomainMode = "e
         <aside className="config-summary">
           <div><span>Estimert månedlig</span><strong>{nok.format(price.monthlyNok)}</strong><small>eks. mva. · kun prisanslag</small></div>
           <dl><div><dt>{selection.serverCount} × {selection.ramGb} GB RAM</dt><dd>{nok.format(price.perServerNok * selection.serverCount)}</dd></div><div><dt>Etablering, estimat</dt><dd>{nok.format(price.setupNok)}</dd></div>{selection.domainMode === "new" && domainQuote?.available ? <div><dt>{domainQuote.domain} · første år</dt><dd>{nok.format(domainQuote.annualPriceNok)}</dd></div> : null}</dl>
-          <p className="hosting-manual-notice"><strong>Viktig:</strong> Dette sender en forespørsel til Vedøy. Det trekkes ingen betaling, og ingen hosting eller domene kjøpes automatisk.</p>
-          <label className="config-terms"><input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} /><span>Jeg ber om et tilbud og godkjenner <a href="/terms" target="_blank" rel="noreferrer">bestillingsvilkårene</a> og <a href="/privacy" target="_blank" rel="noreferrer">personvernet</a>.</span></label>
+          <p className="hosting-manual-notice"><strong>Trygg bestilling:</strong> Bestillingen lagres hos Vedøy. Det trekkes ingen betaling, og ingen hosting eller domene kjøpes automatisk.</p>
+          <label className="config-terms"><input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} /><span>Jeg sender en bestilling og godkjenner <a href="/terms" target="_blank" rel="noreferrer">bestillingsvilkårene</a> og <a href="/privacy" target="_blank" rel="noreferrer">personvernet</a>.</span></label>
           {error ? <p className="config-error" role="alert">{error}</p> : null}
-          {requestState === "sent" ? <p className="hosting-request-success" role="status"><strong>Forespørselen er lagret.</strong><br />Vi kontakter deg med avklaring og eventuelt tilbud. Ingenting er kjøpt eller registrert automatisk.</p> : <button type="button" className="config-checkout" onClick={submitRequest} disabled={requestState === "loading"}>{requestState === "loading" ? "Lagrer forespørsel …" : "Send bestillingsforespørsel →"}</button>}
+          {requestState === "sent" ? <p className="hosting-request-success" role="status"><strong>Bestillingen er mottatt.</strong>{orderId ? <> Ordrenummer: <code>{orderId}</code>.</> : null}<br />Vi kontakter deg med avklaring og eventuelt tilbud. Ingenting er kjøpt eller registrert automatisk.</p> : <button type="button" className="config-checkout" onClick={submitRequest} disabled={requestState === "loading"}>{requestState === "loading" ? "Registrerer bestilling …" : "Send bestilling →"}</button>}
           <small>Betaling kan eventuelt avtales senere. Kortinformasjon samles ikke inn her.</small>
         </aside>
       </div>

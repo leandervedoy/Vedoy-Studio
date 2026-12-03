@@ -3,6 +3,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 import { SHIELD_SITE_HEADERS, SHIELD_PRIVATE_HEADERS } from "./lib/vedoy-shield-headers.mjs";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   reactStrictMode: true,
   transpilePackages: ["@vedoy/booking"],
   redirects: async () => [
