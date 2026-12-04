@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { validateStudioSession, verifySessionToken } from "@/lib/auth";
+import { safeStudioNext } from "@/lib/vedoy-owner-access.mjs";
 
 const rateWindows = new Map<string, { started: number; count: number }>();
 
@@ -14,8 +16,19 @@ function allowedRequest(request: NextRequest) {
   return bucket.count <= 120;
 }
 
-// Forward only the verified request pathname. This is not an auth check.
-export function proxy(request: NextRequest) {
+// Shield guards private Studio pages before rendering. API handlers must separately authorize data access.
+export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  if (pathname === "/studio" || pathname.startsWith("/studio/")) {
+    const session = await validateStudioSession(verifySessionToken(request.cookies.get("vedoy_studio_session")?.value));
+    if (!session) {
+      if (request.method !== "GET" && request.method !== "HEAD") return NextResponse.json({error:"Ingen tilgang."},{status:403,headers:{"Cache-Control":"private, no-store"}});
+      const target = pathname === "/studio" ? "/growth/demo" : "/login?next=" + encodeURIComponent(safeStudioNext(pathname));
+      const response = NextResponse.redirect(new URL(target,request.url));
+      response.headers.set("Cache-Control","private, no-store");
+      return response;
+    }
+  }
   if (!allowedRequest(request)) return NextResponse.json({ error: "Forespørselen ble avvist." }, { status: 403 });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-vedoy-pathname", request.nextUrl.pathname);
