@@ -3,7 +3,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 import { SHIELD_SITE_HEADERS, SHIELD_PRIVATE_HEADERS } from "./lib/vedoy-shield-headers.mjs";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // Vercel packages its own output; the dedicated-server image needs standalone.
+  ...(process.env.VERCEL === "1" ? {} : { output: "standalone" }),
   reactStrictMode: true,
   transpilePackages: ["@vedoy/booking"],
   redirects: async () => [
