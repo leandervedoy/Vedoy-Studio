@@ -18,7 +18,16 @@ const nextConfig: NextConfig = {
     { source: "/api/auth/:path*", headers: SHIELD_PRIVATE_HEADERS },
     { source: "/api/cloud/:path*", headers: SHIELD_PRIVATE_HEADERS },
     { source: "/api/vedoy-manager/:path*", headers: SHIELD_PRIVATE_HEADERS },
-    { source: "/api/team/:path*", headers: SHIELD_PRIVATE_HEADERS }
+    { source: "/api/team/:path*", headers: SHIELD_PRIVATE_HEADERS },
+    { source: "/shared/notes/:path*", headers: SHIELD_PRIVATE_HEADERS },
+    { source: "/api/customers/:path*", headers: SHIELD_PRIVATE_HEADERS },
+    { source: "/api/projects/:path*", headers: SHIELD_PRIVATE_HEADERS },
+    { source: "/api/notes/:path*", headers: SHIELD_PRIVATE_HEADERS },
+    { source: "/api/bookings/:path*", headers: SHIELD_PRIVATE_HEADERS },
+    { source: "/api/overview", headers: SHIELD_PRIVATE_HEADERS },
+    { source: "/api/studio/:path*", headers: SHIELD_PRIVATE_HEADERS },
+    { source: "/api/settings/:path*", headers: SHIELD_PRIVATE_HEADERS },
+    { source: "/api/company-settings/:path*", headers: SHIELD_PRIVATE_HEADERS }
   ]
 };
 

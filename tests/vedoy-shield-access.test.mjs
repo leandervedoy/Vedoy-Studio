@@ -1,0 +1,15 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {shieldLegacyRole,shieldOwner} from "../lib/vedoy-shield-access.mjs";
+const user={organizationId:"org_vedoy",email:"staff@example.test",role:"admin",userId:"a1b2c3d4-1234-4123-8123-123456789abc"};
+test("anonymous denied",()=>assert.equal(shieldLegacyRole(null,[],null),null));
+test("foreign tenant denied even when admin",()=>assert.equal(shieldLegacyRole({...user,organizationId:"other"},[user.email],"admin"),null));
+test("no approved email denied",()=>assert.equal(shieldLegacyRole(user,[],"admin"),null));
+test("revoked membership denied",()=>assert.equal(shieldLegacyRole(user,[user.email],null),null));
+test("member and stale privilege denied",()=>assert.equal(shieldLegacyRole(user,[user.email],"member"),null));
+test("ordinary member denied in unaudited legacy surface",()=>assert.equal(shieldLegacyRole({...user,role:"member"},[user.email],"member"),null));
+test("approved admin allowed",()=>assert.equal(shieldLegacyRole(user,[user.email],"admin"),"admin"));
+test("role downgrade enforced",()=>assert.equal(shieldLegacyRole({...user,role:"owner"},[user.email],"admin"),"admin"));
+test("owner role alone insufficient",()=>assert.equal(shieldOwner({...user,role:"vedoy_owner"}),false));
+test("owner identity without verified subject denied",()=>assert.equal(shieldOwner({...user,role:"vedoy_owner",email:"leander@vedoy.store",userId:undefined}),false));
+test("verified owner restricted to legacy org",()=>{const owner={...user,role:"vedoy_owner",email:"leander@vedoy.store"};assert.equal(shieldLegacyRole(owner,[],null),"vedoy_owner");assert.equal(shieldLegacyRole({...owner,organizationId:"other"},[],null),null);});
