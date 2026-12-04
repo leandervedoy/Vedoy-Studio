@@ -1,0 +1,29 @@
+name: Organization security and build review
+on:
+  pull_request:
+    paths:
+      - 'app/api/studio/organization/**'
+      - 'app/studio/organization/**'
+      - 'components/studio/organization-*.tsx'
+      - 'lib/organization-records.ts'
+      - 'scripts/migrate-organization.mjs'
+      - '.github/workflows/organization-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Dependency vulnerability audit
+        run: npm audit --omit=dev --audit-level=high
