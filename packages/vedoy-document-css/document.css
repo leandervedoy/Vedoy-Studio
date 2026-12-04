@@ -1,0 +1,69 @@
+/* Vedoy Document CSS — additive, framework-neutral article and document layer.
+   Intended to live under Vedoy Clear; scoped to .vd-document to avoid UI collisions. */
+.vd-document {
+  --vd-doc-ink: #18202b;
+  --vd-doc-muted: #596574;
+  --vd-doc-surface: #ffffff;
+  --vd-doc-soft: #f2f5f8;
+  --vd-doc-border: #d9e1e8;
+  --vd-doc-accent: #14635a;
+  --vd-doc-code: #20242c;
+  --vd-doc-code-ink: #edf2f7;
+  color: var(--vd-doc-ink);
+  background: var(--vd-doc-surface);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(1rem, .96rem + .2vw, 1.125rem);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.vd-document *,
+.vd-document *::before,
+.vd-document *::after { box-sizing: border-box; }
+.vd-document .vd-document__body { width: min(100% - 2rem, 74ch); margin-inline: auto; }
+.vd-document :where(h1,h2,h3,h4) { line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; scroll-margin-top: 5rem; }
+.vd-document h1 { font-size: clamp(2rem, 5vw, 3.25rem); margin-block: .4em .5em; }
+.vd-document h2 { font-size: clamp(1.5rem, 3.3vw, 2rem); margin-block: 1.7em .5em; }
+.vd-document h3 { font-size: 1.3rem; margin-block: 1.4em .4em; }
+.vd-document :where(p,ul,ol,blockquote,figure,table,pre) { margin-block: 1.1em; }
+.vd-document a { color: var(--vd-doc-accent); text-underline-offset: .15em; }
+.vd-document a:focus-visible,
+.vd-document button:focus-visible { outline: 3px solid var(--vd-doc-accent); outline-offset: 3px; }
+.vd-document :where(ul,ol) { padding-inline-start: 1.5em; }
+.vd-document li + li { margin-block-start: .35em; }
+.vd-document blockquote { border-inline-start: .25rem solid var(--vd-doc-accent); padding: .2rem 1.25rem; margin-inline: 0; background: var(--vd-doc-soft); }
+.vd-document img { max-width: 100%; height: auto; }
+.vd-document figure { margin-inline: 0; }
+.vd-document figcaption,
+.vd-document .vd-document__caption,
+.vd-document .vd-document__byline { color: var(--vd-doc-muted); font-size: .875rem; line-height: 1.5; }
+.vd-document :where(.vd-document__kicker,.vd-document__tag) { color: var(--vd-doc-accent); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.vd-document .vd-document__lead { font-size: clamp(1.12rem, 2.4vw, 1.35rem); line-height: 1.6; }
+.vd-document .vd-document__callout { background: var(--vd-doc-soft); border: 1px solid var(--vd-doc-border); border-radius: .75rem; padding: 1rem 1.25rem; }
+.vd-document .vd-document__table-wrap { overflow-x: auto; max-width: 100%; }
+.vd-document table { width: 100%; border-collapse: collapse; font-size: .925rem; }
+.vd-document th, .vd-document td { text-align: start; border-bottom: 1px solid var(--vd-doc-border); padding: .7rem .9rem; }
+.vd-document th { background: var(--vd-doc-soft); }
+.vd-document :where(pre,.vd-code) { max-width: 100%; overflow-x: auto; white-space: pre; overflow-wrap: normal; border-radius: .75rem; background: var(--vd-doc-code); color: var(--vd-doc-code-ink); font-size: .88rem; line-height: 1.65; tab-size: 2; }
+.vd-document pre { padding: 1.25rem; }
+.vd-document pre code { padding: 0; color: inherit; background: transparent; white-space: inherit; }
+.vd-document :not(pre) > code { font-size: .9em; background: var(--vd-doc-soft); padding: .12em .35em; border-radius: .3em; }
+.vd-document .vd-code-block { max-width: 100%; border: 1px solid var(--vd-doc-border); border-radius: .75rem; overflow: hidden; margin-block: 1.2rem; }
+.vd-document .vd-code-block__header { background: var(--vd-doc-soft); display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem .9rem; font: 600 .8rem/1.4 ui-sans-serif,system-ui,sans-serif; }
+.vd-document .vd-code-block__copy { cursor: pointer; border: 1px solid var(--vd-doc-border); border-radius: .35rem; padding: .3rem .55rem; background: var(--vd-doc-surface); color: var(--vd-doc-ink); }
+.vd-document .vd-code-block pre { margin: 0; border-radius: 0; }
+.vd-document .vd-document__sources { border-top: 1px solid var(--vd-doc-border); margin-top: 3rem; padding-top: 1rem; font-size: .925rem; }
+@media (prefers-color-scheme: dark) {
+ .vd-document:not([data-theme="light"]) {
+   --vd-doc-ink: #eaf0f6; --vd-doc-muted: #acbac9; --vd-doc-surface: #141b24; --vd-doc-soft: #222e3a; --vd-doc-border: #3d4a58; --vd-doc-accent: #77d9c5;
+ }
+}
+.vd-document[data-theme="dark"] { --vd-doc-ink: #eaf0f6; --vd-doc-muted: #acbac9; --vd-doc-surface: #141b24; --vd-doc-soft: #222e3a; --vd-doc-border: #3d4a58; --vd-doc-accent: #77d9c5; }
+@media print {
+ .vd-document { --vd-doc-ink: #000; --vd-doc-muted: #444; --vd-doc-surface: white; --vd-doc-soft: #f2f2f2; --vd-doc-accent: #000; font-size: 11pt; line-height: 1.5; }
+ .vd-document .vd-document__body { width: auto; max-width: none; }
+ .vd-document h1, .vd-document h2, .vd-document h3, .vd-document figure, .vd-document blockquote { break-after: avoid; }
+ .vd-document pre, .vd-document table { break-inside: avoid; }
+ .vd-document .vd-code-block__copy { display: none; }
+ .vd-document a { color: inherit; }
+ @page { size: A4; margin: 18mm; }
+}
