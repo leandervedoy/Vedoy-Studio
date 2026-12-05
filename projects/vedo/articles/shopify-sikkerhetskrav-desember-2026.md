@@ -9,6 +9,10 @@ author_name: "Eiolf-Leander Haugsnes Vedøy"
 author_role: "Journalist"
 created_date: "2026-12-04"
 hero_image_status: "Må velges og lisenssjekkes før publisering"
+style_module: "Vedoy Document CSS / vd-document"
+code_language: "toml"
+image_plan: "1 lisensiert foto av nettbutikkarbeid; 1 lisensiert utviklerfoto; egen datografikk med 8. desember og 1. januar"
+publication_ready: false
 summary: "Nye Shopify-regler kan stanse oppdateringer av berørte nettbutikkapper fra 8. desember. VeDo forklarer hvilke apper som omfattes, og hva utviklerne bør gjøre."
 ---
 
@@ -20,6 +24,8 @@ summary: "Nye Shopify-regler kan stanse oppdateringer av berørte nettbutikkappe
 Shopify skjerper kontrollen med apper som kjører kode i nettbutikker. Fra **8. desember 2026** må bestemte offentlige og tilpassede apper ha erklært hvilke eksterne servere de bruker. Hvis den nødvendige erklæringen mangler, vil Shopify avvise nye utrullinger. For enkelte apputviklere er det dermed bare få dager igjen til å gjøre nødvendige endringer.
 
 Reglene kan høres omfattende ut, men de gjelder **ikke alle Shopify-butikker eller apper**. Det avgjørende er hvordan appen brukes og hvilke funksjoner den har.
+
+> **Kort fortalt:** Dette er først og fremst et krav til apputviklere. Har du en nettbutikk med spesialtilpassede apper, bør du be leverandøren kontrollere om de er berørt.
 
 ## Hvorfor stiller Shopify nye krav?
 
@@ -41,6 +47,8 @@ Apper som bare skriver innhold, for eksempel produkter eller metafelt, omfattes 
 
 ## To viktige datoer
 
+*Illustrasjonsforslag for VeDo: en enkel tidslinje laget med Vedoy Document CSS. Grafikken skal vise fristene nedenfor og fungere uten eksterne bildelisenser.*
+
 **8. desember 2026:** Shopify vil avvise nye utrullinger for berørte apper uten påkrevd erklæring. For offentlige apper rammes også innsendinger til Shopify App Store. Eksisterende appversjoner kan fortsatt fungere.
 
 **1. januar 2027:** Offentlige apper som fortsatt mangler erklæringen, kan bli fjernet fra App Store, og nye installasjoner blir blokkert. For tilpassede apper installert utenfor egen organisasjon kan manglende erklæring også blokkere nye installasjoner.
@@ -48,6 +56,8 @@ Apper som bare skriver innhold, for eksempel produkter eller metafelt, omfattes 
 Dette er ikke det samme som at alle eksisterende nettbutikker slutter å fungere på nyttårsdagen. Shopify skiller mellom eksisterende installasjoner, nye installasjoner og nye utrullinger.
 
 ## Hva må utvikleren gjøre?
+
+*Kodeeksempelet nedenfor skal vises med språkmerket «TOML», horisontal scrolling på mobil og kopieringsknapp via Vedoy Document CSS / Shiki når renderer-integrasjonen er klar.*
 
 Berørte utviklere må oppdatere appens `shopify.app.toml` og oppgi eksterne servere i feltet `network_access.allowed_sources`.
 
@@ -65,6 +75,8 @@ Deretter bør konfigurasjonen testes i en utviklingsbutikk før en ny versjon pu
 
 ## Hva bør en nettbutikkeier gjøre?
 
+*Bildeforslag: foto av en nettbutikkeier som gjennomgår tjenester på datamaskin. Bruk bare et bilde med kontrollert kommersiell lisens og oppgitt fotograf.*
+
 Nettbutikkeiere trenger normalt ikke endre kode selv. Men bedrifter som er avhengige av spesialutviklede apper, bør kontakte leverandøren og spørre om kravene er vurdert. Det er særlig relevant dersom appen legger inn funksjonalitet direkte på produktsider, i temaet eller på andre deler av nettbutikken.
 
 Det kan også være lurt å dokumentere hvilke apper som er forretningskritiske, og hvem som har ansvar for oppdateringer. Ikke alle apper trenger tiltak, men det er bedre å undersøke det nå enn å oppdage blokkert utrulling ved neste oppdatering.
@@ -78,6 +90,13 @@ Det er viktig å vurdere kravene hver for seg. En app kan være unntatt nettverk
 **Kort oppsummert:** Utviklere av berørte Shopify-apper bør kontrollere `shopify.app.toml`, teste deklarerte serveradresser og publisere nødvendig oppdatering før 8. desember. Nettbutikkeiere bør avklare ansvaret med apputvikleren.
 
 ---
+
+### Redaksjonell illustrasjonsplan
+
+- **Hovedbilde:** Foto av arbeid med nettbutikk eller apputvikling; krediter fotograf og lagre URL, lisensstatus og alt-tekst før publisering.
+- **Faktagrafikk:** Original tidslinje med datoene 8. desember 2026 og 1. januar 2027; bygges direkte i artikkelmalen med Vedoy Document CSS.
+- **Kode:** TOML-blokken over; aldri kjør leserinnsendt kode i artikkelvisningen.
+- **Mobil:** På smale skjermer må koden kunne rulles vannrett uten å skyve hele siden ut av skjermen.
 
 ### Kilder
 
