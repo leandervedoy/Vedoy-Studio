@@ -33,3 +33,11 @@ Growth er den samlede arbeidsflaten for virksomheten. Shield, Server Manager og 
 At en side finnes betyr ikke at alle funksjonene er lansert. De detaljerte statusene for eksterne koblinger finnes i [integrasjonsoversikten](integrations.md).
 
 Dette er dokumentasjonsstruktur. Den flytter ikke Next.js-ruter, endrer tilgang eller slår sammen databaser.
+
+
+## Oppgaver og arbeidsprosjekter
+
+- Arbeidsflate: `/studio/tasks`, lagt inn i Growth-navigasjonen.
+- Oppgaver og tagger ligger i de virksomhetssikrede tabellene `growth_work_projects`, `growth_tasks` og `growth_task_tags`.
+- Hosting- og deployoversikten på `/studio/projects` beholdes som egen driftsflate.
+- Ved databaseoppgradering kjøres `npm run db:migrate:tasks`.
