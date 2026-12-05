@@ -54,3 +54,6 @@ create index if not exists growth_work_requests_org_status_idx on growth_work_re
 alter table growth_work_projects enable row level security;
 alter table growth_tasks enable row level security;
 alter table growth_work_requests enable row level security;
+
+alter table growth_tasks add column if not exists tag text not null default '';
+alter table growth_tasks add column if not exists estimated_cost_nok integer not null default 0 check (estimated_cost_nok >= 0);

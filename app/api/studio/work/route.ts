@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { routines } from "@/lib/work-routines";
 import { getSession } from "@/lib/auth";
 import { getSql } from "@/lib/db";
 
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 const clean = (value: unknown, max = 500) => typeof value === "string" ? value.trim().slice(0, max) : "";
 const priorities = ["critical", "high", "normal", "low"] as const;
 const taskStatuses = ["todo", "doing", "done"] as const;
-const requestStatuses = ["pending", "approved", "rejected", "in_progress", "done"] as const;
+const requestStatuses = ["approved", "rejected"] as const;
 const id = (prefix: string) => `${prefix}_${crypto.randomUUID()}`;
 const intakeToken = () => `gw_${crypto.randomUUID().replaceAll("-", "")}${crypto.randomUUID().replaceAll("-", "")}`;
 
@@ -16,7 +17,7 @@ async function context() {
   if (!session) return { response: NextResponse.json({ error: "Ikke innlogget." }, { status: 401 }) };
   const sql = getSql();
   if (!sql) return { response: NextResponse.json({ error: "Arbeidsflaten krever en tilkoblet database." }, { status: 503 }) };
-  const organizationId = session.organizationId || "org_vedoy";
+  const organizationId = session.organizationId;
   const members = await sql<{ teamName: string }[]>`select team_name as "teamName" from growth_team_members where organization_id = ${organizationId} and lower(email) = ${session.email.toLowerCase()} limit 1`;
   return { session, sql, organizationId, department: members[0]?.teamName || "Generelt" };
 }
@@ -30,13 +31,13 @@ export async function GET() {
     const [projects, tasks, requests] = await Promise.all([
       sql`select id, name, description, request_token as "requestToken", status, created_at as "createdAt" from growth_work_projects where organization_id = ${organizationId} order by created_at desc`,
       owner
-        ? sql`select id, project_id as "projectId", title, details, department, visibility, assignee_email as "assigneeEmail", priority, status, due_date as "dueDate", estimated_value_nok as "estimatedValueNok", estimated_hours as "estimatedHours", created_at as "createdAt" from growth_tasks where organization_id = ${organizationId} order by case priority when 'critical' then 0 when 'high' then 1 when 'normal' then 2 else 3 end, due_date asc nulls last, created_at desc`
-        : sql`select id, project_id as "projectId", title, details, department, visibility, assignee_email as "assigneeEmail", priority, status, due_date as "dueDate", estimated_value_nok as "estimatedValueNok", estimated_hours as "estimatedHours", created_at as "createdAt" from growth_tasks where organization_id = ${organizationId} and (visibility = 'organization' or department = ${department} or lower(assignee_email) = ${session.email.toLowerCase()}) order by case priority when 'critical' then 0 when 'high' then 1 when 'normal' then 2 else 3 end, due_date asc nulls last, created_at desc`,
+        ? sql`select id, project_id as "projectId", title, details, department, visibility, assignee_email as "assigneeEmail", priority, status, to_char(due_date, 'YYYY-MM-DD') as "dueDate", tag, estimated_cost_nok as "estimatedCostNok", estimated_value_nok as "estimatedValueNok", estimated_hours as "estimatedHours", created_at as "createdAt" from growth_tasks where organization_id = ${organizationId} order by case priority when 'critical' then 0 when 'high' then 1 when 'normal' then 2 else 3 end, due_date asc nulls last, created_at desc`
+        : sql`select id, project_id as "projectId", title, details, department, visibility, assignee_email as "assigneeEmail", priority, status, to_char(due_date, 'YYYY-MM-DD') as "dueDate", tag, estimated_cost_nok as "estimatedCostNok", estimated_value_nok as "estimatedValueNok", estimated_hours as "estimatedHours", created_at as "createdAt" from growth_tasks where organization_id = ${organizationId} and (visibility = 'organization' or department = ${department} or lower(assignee_email) = ${session.email.toLowerCase()}) order by case priority when 'critical' then 0 when 'high' then 1 when 'normal' then 2 else 3 end, due_date asc nulls last, created_at desc`,
       owner
         ? sql`select id, project_id as "projectId", customer_name as "customerName", customer_email as "customerEmail", subject, details, department, status, assigned_to as "assignedTo", task_id as "taskId", created_at as "createdAt" from growth_work_requests where organization_id = ${organizationId} order by case status when 'pending' then 0 else 1 end, created_at desc`
         : sql`select id, project_id as "projectId", customer_name as "customerName", customer_email as "customerEmail", subject, details, department, status, assigned_to as "assignedTo", task_id as "taskId", created_at as "createdAt" from growth_work_requests where organization_id = ${organizationId} and (department = ${department} or lower(assigned_to) = ${session.email.toLowerCase()}) order by case status when 'pending' then 0 else 1 end, created_at desc`
     ]);
-    return NextResponse.json({ projects, tasks, requests, department });
+    return NextResponse.json({ projects, tasks, requests, department, canReview: owner });
   } catch {
     return NextResponse.json({ error: "Kunne ikke hente Growth-arbeidsflaten." }, { status: 503 });
   }
@@ -52,13 +53,25 @@ export async function POST(request: Request) {
     if (kind === "project") {
       const name = clean(body.name, 120);
       if (name.length < 2) return NextResponse.json({ error: "Prosjektnavnet må ha minst to tegn." }, { status: 400 });
-      const [project] = await sql`insert into growth_work_projects (id, organization_id, name, description, request_token, created_by) values (${id("workprj")}, ${organizationId}, ${name}, ${clean(body.description, 1000)}, ${intakeToken()}, ${session.email}) returning id, name, description, request_token as "requestToken", status, created_at as "createdAt"`;
+      const routine = routines.find(item => item.id === body.routineId);
+      if (body.routineId && !routine) return NextResponse.json({ error: "Ukjent prosjektmal." }, { status: 400 });
+      const project = await sql.begin(async tx => {
+        const [project] = await tx`insert into growth_work_projects (id, organization_id, name, description, request_token, created_by) values (${id("workprj")}, ${organizationId}, ${name}, ${clean(body.description, 1000)}, ${intakeToken()}, ${session.email}) returning id, name, description, request_token as "requestToken", status, created_at as "createdAt"`;
+        for (const step of routine?.steps || []) {
+          await tx`insert into growth_tasks
+            (id, organization_id, project_id, title, details, tag, department, priority, estimated_hours, created_by)
+            values (${id("task")}, ${organizationId}, ${project.id}, ${step.title}, ${step.details}, ${step.tag}, ${step.department}, ${step.priority}, ${step.hours}, ${session.email})`;
+        }
+        return project;
+      });
       return NextResponse.json({ project }, { status: 201 });
     }
     if (kind === "task") {
       const title = clean(body.title, 160);
       const priority = clean(body.priority, 20);
       const visibility = clean(body.visibility, 20);
+      const cost = Number(body.estimatedCostNok || 0);
+      if (!Number.isSafeInteger(cost) || cost < 0 || cost > 100000000) return NextResponse.json({ error: "Kontroller direkte kostnad." }, { status: 400 });
       const hours = Number(body.estimatedHours || 1);
       const value = Number(body.estimatedValueNok || 0);
       if (title.length < 3) return NextResponse.json({ error: "Oppgavetittelen må ha minst tre tegn." }, { status: 400 });
@@ -70,7 +83,7 @@ export async function POST(request: Request) {
         const [project] = await sql`select id from growth_work_projects where id = ${projectId} and organization_id = ${organizationId} limit 1`;
         if (!project) return NextResponse.json({ error: "Prosjektet finnes ikke i denne virksomheten." }, { status: 400 });
       }
-      const [task] = await sql`insert into growth_tasks (id, organization_id, project_id, title, details, department, visibility, assignee_email, priority, due_date, estimated_value_nok, estimated_hours, created_by) values (${id("task")}, ${organizationId}, ${projectId}, ${title}, ${clean(body.details, 3000)}, ${clean(body.department, 100) || department}, ${visibility}, ${clean(body.assigneeEmail, 180).toLowerCase()}, ${priority}, ${clean(body.dueDate, 10) || null}, ${Math.round(value)}, ${hours}, ${session.email}) returning id, project_id as "projectId", title, details, department, visibility, assignee_email as "assigneeEmail", priority, status, due_date as "dueDate", estimated_value_nok as "estimatedValueNok", estimated_hours as "estimatedHours", created_at as "createdAt"`;
+      const [task] = await sql`insert into growth_tasks (id, organization_id, project_id, title, details, department, visibility, assignee_email, priority, due_date, estimated_value_nok, estimated_hours, tag, estimated_cost_nok, created_by) values (${id("task")}, ${organizationId}, ${projectId}, ${title}, ${clean(body.details, 3000)}, ${clean(body.department, 100) || department}, ${visibility}, ${clean(body.assigneeEmail, 180).toLowerCase()}, ${priority}, ${clean(body.dueDate, 10) || null}, ${Math.round(value)}, ${hours}, ${clean(body.tag, 60)}, ${cost}, ${session.email}) returning id, project_id as "projectId", title, details, department, visibility, assignee_email as "assigneeEmail", priority, status, to_char(due_date, 'YYYY-MM-DD') as "dueDate", tag, estimated_cost_nok as "estimatedCostNok", estimated_value_nok as "estimatedValueNok", estimated_hours as "estimatedHours", created_at as "createdAt"`;
       return NextResponse.json({ task }, { status: 201 });
     }
     if (kind === "request") {
