@@ -12,3 +12,20 @@
 .service-story__decision{padding:85px 9vw;display:grid;grid-template-columns:1fr .75fr;gap:7vw;align-items:center;background:linear-gradient(125deg,color-mix(in srgb,var(--story-accent) 15%,#141c17),#0a0f0d);border-block:1px solid #3b5340}.service-story__decision h2{font-size:clamp(36px,4vw,60px);letter-spacing:-.06em;line-height:1.05;margin:22px 0}.service-story__decision p{max-width:570px;color:#c5d2c7;line-height:1.75}.service-story__action{margin-top:24px;background:var(--story-accent);color:#0d170e!important;border-radius:999px;display:inline-flex;align-items:center;gap:24px;padding:15px 20px;font-size:13px;font-weight:800;text-decoration:none;transition:transform .2s}.service-story__action:hover{transform:translateY(-3px)}.service-story__steps{border-top:1px solid #6d857146}.service-story__steps>div{display:flex;gap:22px;align-items:center;padding:27px 6px;border-bottom:1px solid #6d857146;color:#dce7d9}.service-story__steps b{color:var(--story-accent);font:700 14px ui-monospace,monospace}
 .service-story__faq{padding:92px 9vw 108px;display:grid;grid-template-columns:.75fr 1.25fr;gap:6vw}.service-story__faq h2{font-size:clamp(35px,3.8vw,56px);letter-spacing:-.06em;margin:14px 0}.service-story__faq>div:last-child{border-top:1px solid #3e4b40}.service-story__faq details{border-bottom:1px solid #3e4b40;padding:21px 0}.service-story__faq summary{display:flex;align-items:center;justify-content:space-between;gap:20px;cursor:pointer;font-size:17px;font-weight:650;list-style:none}.service-story__faq summary::-webkit-details-marker{display:none}.service-story__faq summary span{color:var(--story-accent);font-size:24px}.service-story__faq p{line-height:1.7;color:#aabbb0;max-width:640px}
 @media(max-width:1150px){.service-story__example-grid{grid-template-columns:1fr 1fr}.service-story__example:last-child{grid-column:1/-1}.service-demo{min-height:320px}}@media(max-width:700px){.service-story__intro,.service-story__decision,.service-story__faq{grid-template-columns:1fr;padding:70px 6vw;gap:28px}.service-story__examples{padding:68px 5vw}.service-story__example-grid{grid-template-columns:1fr}.service-story__example:last-child{grid-column:auto}.service-story__example-title{min-height:0}.service-demo{min-height:305px}.service-story__section-header{margin-bottom:30px}.service-story__faq{padding-bottom:85px}.service-story__decision .service-story__steps{margin-top:24px}}@media(prefers-reduced-motion:reduce){.service-story__action{transition:none}}
+/* Clear, reachable next steps on every service detail page. */
+.service-detail-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.service-detail-hero-actions .editorial-button,
+.service-detail-hero-actions .editorial-outline { min-height: 48px; }
+.service-detail-terms {
+  display: block;
+  max-width: 480px;
+  margin-top: 15px;
+  color: #a6afa3;
+  font-size: 11px;
+  line-height: 1.55;
+}

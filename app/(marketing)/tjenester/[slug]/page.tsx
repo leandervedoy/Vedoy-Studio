@@ -58,7 +58,7 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
       <Link href="/#tjenester" className="service-back">← Tilbake til tjenestene</Link>
       <section className="service-detail-hero service-detail-hero--compact">
         <div><p className="editorial-kicker lime">{service.number} · {service.eyebrow}</p><span className="service-live-badge">{isUpcoming ? "KOMMER SNART · UNDER UTVIKLING" : isEcommerce ? "DEMO · KAN UTFORSKES" : "KAN BESTILLES NÅ"}</span><h1>{service.title}<br /><em>{story ? story.heroEmphasis : isWebsite ? "for bedrifter." : "bygget ordentlig."}</em></h1></div>
-        <div className="service-detail-intro"><strong>{service.lead}</strong><p>{service.introduction}</p><Link href={serviceCta.href} className="editorial-button">{serviceCta.label} <span>↗</span></Link></div>
+        <div className="service-detail-intro"><strong>{service.lead}</strong><p>{service.introduction}</p><div className="service-detail-hero-actions"><Link href={serviceCta.href} className="editorial-button">{serviceCta.label} <span>↗</span></Link>{!isUpcoming ? <Link href="/booking" className="editorial-outline">Bestill en avklaringssamtale <span>↗</span></Link> : null}</div><small className="service-detail-terms">Skreddersydde oppdrag prises etter omfang. Du får pris og vilkår før du godkjenner bestilling.</small></div>
       </section>
       {story ? <ServiceShowcase story={story} upcoming={isUpcoming} /> : null}
       <ServiceCapabilities title={service.title} slug={service.slug} simple={service.deliverables} detailed={service.focus} />
