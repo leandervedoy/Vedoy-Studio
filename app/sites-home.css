@@ -1,0 +1,22 @@
+.hero-mountains {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 0;
+  width: 100%;
+  height: min(72%, 680px);
+  opacity: .34;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
+}
+.editorial-hero .hero-copy,
+.editorial-hero .editorial-header,
+.editorial-hero .hero-status,
+.editorial-hero .ticker,
+.editorial-hero .float-icon { z-index: 2; }
+.editorial-hero .hero-orbit { z-index: 1; }
+.hero-note {
+  margin: 18px 0 0;
+  color: #bdc6b5;
+  font: 700 11px/1.5 ui-monospace, monospace;
+  letter-spacing: .04em;
+}

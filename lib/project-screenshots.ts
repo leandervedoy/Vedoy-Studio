@@ -83,12 +83,12 @@ export const STUDIO_SCREENSHOTS = {
 } as const satisfies Record<string, StudioScreenshot>;
 
 export const FEATURED_STUDIO_SCREENSHOTS: readonly StudioScreenshot[] = [
-  STUDIO_SCREENSHOTS.bank,
-  STUDIO_SCREENSHOTS.collective,
   STUDIO_SCREENSHOTS.booking,
   STUDIO_SCREENSHOTS.hosting,
+  STUDIO_SCREENSHOTS.collective,
+  STUDIO_SCREENSHOTS.artist,
   STUDIO_SCREENSHOTS.deliver,
-  STUDIO_SCREENSHOTS.artist
+  STUDIO_SCREENSHOTS.bank
 ];
 
 export const DELIVER_SCREENSHOTS: readonly StudioScreenshot[] = [

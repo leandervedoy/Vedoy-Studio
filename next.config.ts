@@ -3,7 +3,9 @@ import createNextIntlPlugin from "next-intl/plugin";
 import { SHIELD_SITE_HEADERS, SHIELD_PRIVATE_HEADERS } from "./lib/vedoy-shield-headers.mjs";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // Vercel's Next.js adapter conflicts with standalone tracing in Next 16.3.
+  // Keep standalone output for self-hosted deployments only.
+  output: process.env.VERCEL ? undefined : "standalone",
   reactStrictMode: true,
   transpilePackages: ["@vedoy/booking"],
   redirects: async () => [
