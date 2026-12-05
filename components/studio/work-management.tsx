@@ -1,0 +1,93 @@
+"use client";
+
+import { FormEvent, useEffect, useMemo, useState } from "react";
+
+type Project = { id: string; name: string; description: string; requestToken: string; status: string; createdAt: string };
+type Task = { id: string; projectId: string | null; title: string; details: string; department: string; visibility: "organization" | "department"; assigneeEmail: string; priority: string; status: "todo" | "doing" | "done"; dueDate: string | null; estimatedValueNok: number; estimatedHours: number };
+type RequestItem = { id: string; projectId: string | null; customerName: string; customerEmail: string; subject: string; details: string; department: string; status: string; assignedTo: string | null; taskId: string | null; createdAt: string };
+type Data = { projects: Project[]; tasks: Task[]; requests: RequestItem[]; department?: string };
+type Tab = "overview" | "tasks" | "projects" | "requests";
+const empty: Data = { projects: [], tasks: [], requests: [] };
+const priorityLabels: Record<string, string> = { critical: "Kritisk", high: "Høy", normal: "Normal", low: "Lav" };
+const statusLabels = { todo: "Ikke startet", doing: "Pågår", done: "Fullført" };
+
+export function WorkManagement() {
+  const [data, setData] = useState<Data>(empty);
+  const [tab, setTab] = useState<Tab>("overview");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [dialog, setDialog] = useState<"task" | "project" | "request" | null>(null);
+  const [query, setQuery] = useState("");
+
+  async function load() {
+    setError("");
+    try {
+      const response = await fetch("/api/studio/work", { cache: "no-store" });
+      const payload = await response.json() as Data & { error?: string };
+      if (!response.ok) throw new Error(payload.error || "Kunne ikke laste arbeidsflaten.");
+      setData(payload);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Kunne ikke laste arbeidsflaten."); }
+    finally { setLoading(false); }
+  }
+  useEffect(() => { void load(); }, []);
+
+  const projectName = useMemo(() => new Map(data.projects.map(project => [project.id, project.name])), [data.projects]);
+  const openTasks = data.tasks.filter(task => task.status !== "done");
+  const score = (task: Task) => {
+    const priority = { critical: 2.4, high: 1.7, normal: 1, low: 0.7 }[task.priority] || 1;
+    const days = task.dueDate ? (new Date(`${task.dueDate}T23:59:59`).getTime() - Date.now()) / 86400000 : Infinity;
+    const urgency = days < 0 ? 1.6 : days <= 2 ? 1.3 : 1;
+    return task.estimatedValueNok / Math.max(task.estimatedHours, 0.25) * priority * urgency;
+  };
+  const bestValue = [...openTasks].sort((a, b) => score(b) - score(a))[0];
+  const pendingRequests = data.requests.filter(item => item.status === "pending");
+  const visibleTasks = data.tasks.filter(task => `${task.title} ${task.department} ${task.assigneeEmail} ${projectName.get(task.projectId || "") || ""}`.toLocaleLowerCase("nb-NO").includes(query.toLocaleLowerCase("nb-NO")));
+
+  async function send(payload: Record<string, unknown>, method = "POST") {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/studio/work", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error || "Lagringen feilet.");
+      setDialog(null); setNotice("Oppdatert i Growth."); await load();
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Lagringen feilet."); }
+    finally { setBusy(false); }
+  }
+
+  function create(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const values = Object.fromEntries(form.entries());
+    void send({ ...values, kind: dialog });
+  }
+
+  return <div className="growth-work">
+    <div className="gw-toolbar"><div className="gw-tabs" role="tablist" aria-label="Arbeidsflate">{([ ["overview", "Oversikt"], ["tasks", "Oppgaver"], ["projects", "Prosjekter"], ["requests", `Kundebehov${pendingRequests.length ? ` · ${pendingRequests.length}` : ""}`] ] as [Tab, string][]).map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? "is-active" : ""} onClick={() => setTab(key)}>{label}</button>)}</div><div className="gw-actions"><button className="button button--ghost" type="button" onClick={() => setDialog("request")}>+ Kundeforespørsel</button><button className="button button--dark" type="button" onClick={() => setDialog(tab === "projects" ? "project" : "task")}>+ {tab === "projects" ? "Prosjekt" : "Oppgave"}</button></div></div>
+    {error && <div className="gw-alert" role="alert">{error}</div>}{notice && <div className="gw-notice" role="status">{notice}</div>}
+    {loading ? <div className="studio-panel gw-loading">Henter Growth-arbeidsflaten …</div> : <>
+      {tab === "overview" && <>
+        <section className="gw-stats"><article><small>Aktive prosjekter</small><strong>{data.projects.filter(p => p.status === "active").length}</strong><span>{data.projects.length} totalt</span></article><article><small>Åpne oppgaver</small><strong>{openTasks.length}</strong><span>{data.tasks.length - openTasks.length} fullført</span></article><article><small>Kundebehov til vurdering</small><strong>{pendingRequests.length}</strong><span>Vurder før du lover levering</span></article><article><small>Oppgaver med verdimål</small><strong>{openTasks.filter(t => t.estimatedValueNok > 0).length}</strong><span>Estimater, ikke garantert inntekt</span></article></section>
+        <section className="gw-grid"><article className="studio-panel gw-panel gw-next"><div className="gw-panel-heading"><div><small>NESTE GODE STEG</small><h2>{bestValue ? bestValue.title : "Gi arbeidet en retning"}</h2></div>{bestValue && <span className={`gw-priority gw-priority--${bestValue.priority}`}>{priorityLabels[bestValue.priority] || bestValue.priority}</span>}</div>{bestValue ? <><p>{bestValue.details || "Ingen tilleggsbeskrivelse."}</p><div className="gw-value"><strong>{new Intl.NumberFormat("nb-NO").format(bestValue.estimatedValueNok)} kr</strong><span>estimert verdi · {bestValue.estimatedHours} t</span><b>{new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(bestValue.estimatedValueNok / Math.max(bestValue.estimatedHours, 0.25))} kr / time</b></div><div className="gw-task-meta"><span>{projectName.get(bestValue.projectId || "") || "Uten prosjekt"}</span><span>{bestValue.department}</span><span>{bestValue.dueDate ? `Frist ${new Date(`${bestValue.dueDate}T12:00:00`).toLocaleDateString("nb-NO")}` : "Ingen frist"}</span></div><button className="button button--dark" type="button" onClick={() => void send({ kind: "task", id: bestValue.id, status: bestValue.status === "todo" ? "doing" : "done" }, "PATCH")}>{bestValue.status === "todo" ? "Start oppgaven" : "Marker ferdig"}</button></> : <p>Opprett oppgaver med tidsbruk og forventet verdi for å se hva som kan være verdt å prioritere.</p>}</article>
+          <article className="studio-panel gw-panel"><div className="gw-panel-heading"><div><small>ARBEID I BEVEGELSE</small><h2>Statusfordeling</h2></div></div>{(["todo", "doing", "done"] as const).map(status => { const count = data.tasks.filter(t => t.status === status).length; const width = data.tasks.length ? `${Math.max(count ? 6 : 0, count / data.tasks.length * 100)}%` : "0%"; return <div className="gw-progress-row" key={status}><div><span>{statusLabels[status]}</span><b>{count}</b></div><i><b style={{ width }} /></i></div>; })}<div className="gw-progress-foot">Forslaget vekter verdi per time, prioritet og nærliggende frist. Verdi og tidsbruk er teamets egne estimater.</div></article></section>
+        <section className="studio-panel gw-panel gw-recent"><div className="gw-panel-heading"><div><small>OPPGAVER</small><h2>Nylig arbeid</h2></div><button className="text-link" type="button" onClick={() => setTab("tasks")}>Se alle</button></div><TaskList tasks={openTasks.slice(0, 5)} projectName={projectName} onStatus={(task, status) => void send({ kind: "task", id: task.id, status }, "PATCH")} /></section>
+      </>}
+      {tab === "tasks" && <section className="studio-panel gw-panel"><div className="gw-list-toolbar"><div><small>PLANLEGG OG FØLG OPP</small><h2>Oppgaver ({data.tasks.length})</h2></div><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Søk etter oppgave, team eller prosjekt" aria-label="Søk etter oppgave, team eller prosjekt" /></div><TaskList tasks={visibleTasks} projectName={projectName} onStatus={(task, status) => void send({ kind: "task", id: task.id, status }, "PATCH")} /></section>}
+      {tab === "projects" && <section className="studio-panel gw-panel"><div className="gw-panel-heading"><div><small>ARBEID SOM HENGER SAMMEN</small><h2>Prosjekter ({data.projects.length})</h2></div></div>{data.projects.length ? <div className="gw-project-list">{data.projects.map(project => <article key={project.id}><div><strong>{project.name}</strong><p>{project.description || "Ingen beskrivelse."}</p><a className="gw-intake-link" href={`/work-request/${project.requestToken}`} target="_blank" rel="noreferrer">Åpne kundeforespørsel ↗</a><button className="gw-copy-link" type="button" onClick={() => { void navigator.clipboard.writeText(`${window.location.origin}/work-request/${project.requestToken}`).then(() => setNotice("Koblingslenken er kopiert.")); }}>Kopier delbar lenke</button></div><span>{data.tasks.filter(task => task.projectId === project.id && task.status !== "done").length} åpne oppgaver</span><span className="gw-project-state">{project.status === "active" ? "Aktiv" : project.status}</span></article>)}</div> : <p className="gw-empty">Ingen interne prosjekter ennå. Opprett et prosjekt for å samle relaterte oppgaver. Hvert prosjekt får en egen lenke kunden kan bruke til å sende inn behov.</p>}</section>}
+      {tab === "requests" && <section className="studio-panel gw-panel"><div className="gw-panel-heading"><div><small>KUNDEBEHOV</small><h2>Vurdering før tildeling</h2></div></div>{data.requests.length ? <div className="gw-request-list">{data.requests.map(item => <article key={item.id}><div className="gw-request-head"><div><strong>{item.subject}</strong><span>{item.customerName} · <a href={`mailto:${item.customerEmail}`}>{item.customerEmail}</a></span></div><b className={`gw-request-state gw-request-state--${item.status}`}>{item.status === "pending" ? "Venter" : item.status === "approved" ? "Godkjent" : item.status === "rejected" ? "Avslått" : item.status}</b></div><p>{item.details || "Ingen detaljer."}</p><div className="gw-task-meta"><span>{projectName.get(item.projectId || "") || "Uten prosjekt"}</span><span>{item.department}</span><span>{new Date(item.createdAt).toLocaleDateString("nb-NO")}</span></div>{item.status === "pending" && <form className="gw-approve" onSubmit={e => { e.preventDefault(); void send({ kind: "request", id: item.id, status: "approved", assignedTo: new FormData(e.currentTarget).get("assignedTo") }, "PATCH"); }}><input name="assignedTo" type="email" placeholder="Tildel til (valgfritt e-post)" aria-label="E-post til den ansatte som får oppgaven" /><button className="button button--dark" disabled={busy}>Godkjenn og opprett oppgave</button><button className="button button--ghost" type="button" disabled={busy} onClick={() => void send({ kind: "request", id: item.id, status: "rejected" }, "PATCH")}>Avslå</button></form>}{item.taskId && <span className="gw-task-created">Oppgave er opprettet</span>}</article>)}</div> : <p className="gw-empty">Ingen kundeforespørsler er registrert.</p>}</section>}
+    </>}
+    {dialog && <div className="gw-dialog-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setDialog(null); }}><section className="gw-dialog studio-panel" role="dialog" aria-modal="true" aria-labelledby="gw-dialog-title"><div className="gw-dialog-head"><div><small>{dialog === "task" ? "NY OPPGAVE" : dialog === "project" ? "NYTT PROSJEKT" : "KUNDEHENVENDELSE"}</small><h2 id="gw-dialog-title">{dialog === "task" ? "Gjør neste steg tydelig" : dialog === "project" ? "Samle arbeidet" : "Registrer et behov"}</h2></div><button className="icon-button" type="button" aria-label="Lukk" onClick={() => setDialog(null)}>×</button></div>
+      <form onSubmit={create}>
+        {dialog === "project" ? <><label>Prosjektnavn<input name="name" required minLength={2} maxLength={120} placeholder="Kundens bestillingsside" /></label><label>Hva skal oppnås?<textarea name="description" maxLength={1000} rows={3} /></label></> : dialog === "task" ? <><label>Oppgave<input name="title" required minLength={3} maxLength={160} placeholder="Følge opp tilbud med kunden" /></label><label>Prosjekt<select name="projectId"><option value="">Uten prosjekt</option>{data.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Beskrivelse<textarea name="details" maxLength={3000} rows={3} /></label><div className="gw-form-grid"><label>Avdeling<input name="department" maxLength={100} defaultValue={data.department || "Generelt"} /></label><label>Synlig for<select name="visibility"><option value="organization">Hele virksomheten</option><option value="department">Kun avdelingen</option></select></label><label>Prioritet<select name="priority" defaultValue="normal"><option value="high">Høy</option><option value="normal">Normal</option><option value="low">Lav</option><option value="critical">Kritisk</option></select></label><label>Frist<input type="date" name="dueDate" /></label><label>Ansvarlig e-post<input name="assigneeEmail" type="email" /></label><label>Forventet verdi (NOK)<input name="estimatedValueNok" type="number" min="0" step="100" defaultValue="0" /></label><label>Estimert tidsbruk (timer)<input name="estimatedHours" type="number" min="0.25" max="1000" step="0.25" defaultValue="1" /></label></div><p className="gw-form-help">Verdien er et internt estimat som hjelper teamet å prioritere. Den er ikke en inntektsgaranti.</p></> : <><label>Kunde / kontakt<input name="customerName" required minLength={2} maxLength={120} /></label><label>E-post<input name="customerEmail" required type="email" /></label><label>Emne<input name="subject" required minLength={3} maxLength={160} /></label><label>Knytt til prosjekt<select name="projectId"><option value="">Uten prosjekt</option>{data.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Avdeling som bør vurdere<input name="department" maxLength={100} defaultValue={data.department || "Generelt"} /></label><label>Beskrivelse<textarea name="details" maxLength={3000} rows={4} /></label></>}
+        {error && <p className="gw-alert" role="alert">{error}</p>}<div className="gw-dialog-actions"><button className="button button--ghost" type="button" onClick={() => setDialog(null)}>Avbryt</button><button className="button button--dark" disabled={busy}>{busy ? "Lagrer …" : dialog === "request" ? "Registrer behov" : dialog === "project" ? "Opprett prosjekt" : "Opprett oppgave"}</button></div>
+      </form>
+    </section></div>}
+    <p className="gw-privacy">Oppgaver vises bare for tilgangsberettigede brukere i egen Growth-virksomhet. Kundebehov må godkjennes før de blir interne oppgaver.</p>
+  </div>;
+}
+
+function TaskList({ tasks, projectName, onStatus }: { tasks: Task[]; projectName: Map<string, string>; onStatus: (task: Task, status: Task["status"]) => void }) {
+  if (!tasks.length) return <p className="gw-empty">Ingen oppgaver her ennå. Opprett en oppgave for å komme i gang.</p>;
+  return <div className="gw-task-list">{tasks.map(task => <article key={task.id}><div className="gw-task-main"><span className={`gw-priority gw-priority--${task.priority}`}>{priorityLabels[task.priority] || task.priority}</span><strong>{task.title}</strong><p>{task.details || "Ingen beskrivelse."}</p><div className="gw-task-meta"><span>{projectName.get(task.projectId || "") || "Uten prosjekt"}</span><span>{task.department}{task.visibility === "department" ? " · avdeling" : " · hele virksomheten"}</span><span>{task.assigneeEmail || "Ikke tildelt"}</span><span>{task.dueDate ? `Frist ${new Date(`${task.dueDate}T12:00:00`).toLocaleDateString("nb-NO")}` : "Ingen frist"}</span></div></div><div className="gw-task-side"><strong>{new Intl.NumberFormat("nb-NO").format(task.estimatedValueNok)} kr</strong><small>estimat · {task.estimatedHours} t</small><select aria-label={`Status for ${task.title}`} value={task.status} onChange={e => onStatus(task, e.target.value as Task["status"])}><option value="todo">Ikke startet</option><option value="doing">Pågår</option><option value="done">Fullført</option></select></div></article>)}</div>;
+}

@@ -17,7 +17,9 @@ Growth er den samlede arbeidsflaten for virksomheten. Shield, Server Manager og 
 | Server Manager | `app/studio/domains/`, `app/studio/databases/`, `app/studio/monitoring/`, `app/api/cloud/` | Samler driftsområdet; se [Server Manager](server-manager.md) |
 | Monetize | `app/monetize/`, `app/studio/advertize/`, `app/api/advertize/` | Annonser, engasjement, statistikk og belønninger; se [Monetize](monetize.md) |
 | CRM og kunder | `app/studio/customers/`, `app/studio/requests/` | Kunder og henvendelser |
-| Prosjekter og support | `app/studio/projects/`, `app/studio/support/` | Arbeid og oppfølging |
+| Prosjekter og oppgaver | `app/studio/work/`, `app/api/studio/work/`, `projects/work-management.md` | Teamoppgaver, kundeforespørsler og estimert verdi per time |
+| Hosting og deploy | `app/studio/projects/`, `app/api/projects/` | Deploystatus, drift og trafikk |
+| Support | `app/studio/support/` | Kundestøtte og oppfølging |
 | Booking og kalender | `app/studio/booking/`, `packages/booking/`, `components/studio/vedoy-calendar.tsx` | Bestillinger og kalender; lokal workspace-pakke |
 | Timer | `app/studio/hours/` | Timeregistrering |
 | Organisasjon | `app/studio/companies/`, `app/studio/team/`, `app/studio/roles/` | Bedrifter, team og roller |
@@ -32,4 +34,4 @@ Growth er den samlede arbeidsflaten for virksomheten. Shield, Server Manager og 
 
 At en side finnes betyr ikke at alle funksjonene er lansert. De detaljerte statusene for eksterne koblinger finnes i [integrasjonsoversikten](integrations.md).
 
-Dette er dokumentasjonsstruktur. Den flytter ikke Next.js-ruter, endrer tilgang eller slår sammen databaser.
+Prosjekt- og oppgaveflyten har en egen [oversikt og migreringsveiledning](work-management.md). Den er en del av Growths arbeidsflate og bevarer de separate deployverktøyene.
