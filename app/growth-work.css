@@ -11,3 +11,19 @@
 .gw-accounts form, .gw-accounts label { display: grid; gap: .5rem; }
 .gw-accounts form { max-width: 28rem; margin: 1rem 0; gap: 1rem; }
 .gw-accounts input, .gw-accounts select { min-height: 42px; border: 1px solid #abbcaf; border-radius: .5rem; padding: .5rem; font: inherit; }
+
+.gw-focus { width: min(100%, 42rem); margin: 1.25rem auto; padding: clamp(1.25rem, 4vw, 2.75rem); display: grid; gap: 1.25rem; }
+.gw-focus h2, .gw-focus p { margin: 0; }
+.gw-focus h2 { line-height: 1.2; }
+.gw-focus label, .gw-focus-progress { display: grid; gap: .5rem; }
+.gw-focus select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid #a6b8ac; border-radius: .6rem; font: inherit; padding: .5rem; }
+.gw-focus > button { justify-self: start; }
+.gw-focus .gw-actions { flex-wrap: wrap; }
+.gw-focus-label { font-weight: 600; }
+.gw-focus-details { white-space: pre-line; overflow-wrap: anywhere; }
+.gw-focus-progress progress { width: 100%; height: .65rem; accent-color: #266344; }
+.gw-focus-check { display: inline-grid; place-items: center; border-radius: 50%; margin-inline-end: .5rem; width: 1.4em; height: 1.4em; color: white; background: #266344; }
+@media (prefers-reduced-motion: no-preference) {
+  .gw-focus-check { animation: gw-confirm .25s ease-out; }
+  @keyframes gw-confirm { from { transform: scale(.85); opacity: .5; } to { transform: scale(1); opacity: 1; } }
+}

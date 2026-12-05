@@ -3,13 +3,14 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 import { routines } from "@/lib/work-routines";
+import { WorkFocus } from "./work-focus";
 import { WorkTaskFields } from "./work-task-fields";
 
 type Project = { revision: string; revenueNok: string | null; directCostNok: string | null; id: string; name: string; description: string; requestToken: string; status: string; createdAt: string };
 type Task = { canEdit: boolean; revision: string; id: string; projectId: string | null; title: string; details: string; department: string; visibility: "organization" | "department"; assigneeEmail: string; priority: string; status: "todo" | "doing" | "done"; dueDate: string | null; tag: string; estimatedCostNok: number; estimatedValueNok: number; estimatedHours: number };
 type RequestItem = { id: string; projectId: string | null; customerName: string; customerEmail: string; subject: string; details: string; department: string; status: string; assignedTo: string | null; taskId: string | null; createdAt: string };
 type Data = { projects: Project[]; tasks: Task[]; requests: RequestItem[]; department?: string; canReview?: boolean };
-type Tab = "overview" | "tasks" | "projects" | "requests";
+type Tab = "focus" | "overview" | "tasks" | "projects" | "requests";
 const empty: Data = { projects: [], tasks: [], requests: [] };
 const priorityLabels: Record<string, string> = { critical: "Kritisk", high: "Høy", normal: "Normal", low: "Lav" };
 const statusLabels = { todo: "Ikke startet", doing: "Pågår", done: "Fullført" };
@@ -36,7 +37,8 @@ export function WorkManagement() {
       const payload = await response.json() as Data & { error?: string };
       if (!response.ok) throw new Error(payload.error || "Kunne ikke laste arbeidsflaten.");
       setData(payload);
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Kunne ikke laste arbeidsflaten."); }
+      return true;
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Kunne ikke laste arbeidsflaten."); return false; }
     finally { setLoading(false); }
   }
   useEffect(() => { void load(); }, []);
@@ -50,7 +52,8 @@ export function WorkManagement() {
     return (task.estimatedValueNok - task.estimatedCostNok) / Math.max(task.estimatedHours, 0.25) * priority * urgency;
   };
   const inactiveProjects = new Set(data.projects.filter(p => p.status !== "active").map(p => p.id));
-  const bestValue = openTasks.filter(t => !t.projectId || !inactiveProjects.has(t.projectId)).sort((a, b) => Number(b.priority === "critical") - Number(a.priority === "critical") || Number(b.estimatedValueNok > 0) - Number(a.estimatedValueNok > 0) || score(b) - score(a))[0];
+  const orderedTasks = openTasks.filter(t => !t.projectId || !inactiveProjects.has(t.projectId)).sort((a, b) => Number(b.priority === "critical") - Number(a.priority === "critical") || Number(b.estimatedValueNok > 0) - Number(a.estimatedValueNok > 0) || score(b) - score(a));
+  const bestValue = orderedTasks[0];
   const pendingRequests = data.requests.filter(item => item.status === "pending");
   const visibleTasks = data.tasks.filter(task => (!statusFilter || task.status === statusFilter) && `${task.title} ${task.tag} ${task.department} ${task.assigneeEmail} ${projectName.get(task.projectId || "") || ""}`.toLocaleLowerCase("nb-NO").includes(query.toLocaleLowerCase("nb-NO")));
 
@@ -60,8 +63,10 @@ export function WorkManagement() {
       const response = await fetch("/api/studio/work", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "Lagringen feilet.");
-      setDialog(null); setNotice("Oppdatert i Growth."); await load();
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Lagringen feilet."); }
+      setDialog(null);
+      if (tab !== "focus") setNotice("Oppdatert i Growth.");
+      return await load();
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Lagringen feilet."); return false; }
     finally { setBusy(false); }
   }
 
@@ -74,9 +79,10 @@ export function WorkManagement() {
   }
 
   return <div className="growth-work">
-    <div className="gw-toolbar"><div className="gw-tabs" role="tablist" aria-label="Arbeidsflate">{([ ["overview", "Oversikt"], ["tasks", "Oppgaver"], ["projects", "Prosjekter"], ["requests", `Kundebehov${pendingRequests.length ? ` · ${pendingRequests.length}` : ""}`] ] as [Tab, string][]).map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? "is-active" : ""} onClick={() => setTab(key)}>{label}</button>)}</div><div className="gw-actions"><button className="button button--ghost" type="button" onClick={() => setDialog("request")}>+ Kundeforespørsel</button><button className="button button--dark" type="button" onClick={() => { setEditing(null); setRoutineId(""); setDialog(tab === "projects" ? "project" : "task"); }}>+ {tab === "projects" ? "Prosjekt" : "Oppgave"}</button></div></div>
+    <div className="gw-toolbar"><div className="gw-tabs" role="tablist" aria-label="Arbeidsflate">{([ ["overview", "Oversikt"], ["focus", "Fokus"], ["tasks", "Oppgaver"], ["projects", "Prosjekter"], ["requests", `Kundebehov${pendingRequests.length ? ` · ${pendingRequests.length}` : ""}`] ] as [Tab, string][]).map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? "is-active" : ""} onClick={() => setTab(key)}>{label}</button>)}</div><div className="gw-actions"><button className="button button--ghost" type="button" onClick={() => setDialog("request")}>+ Kundeforespørsel</button><button className="button button--dark" type="button" onClick={() => { setEditing(null); setRoutineId(""); setDialog(tab === "projects" ? "project" : "task"); }}>+ {tab === "projects" ? "Prosjekt" : "Oppgave"}</button></div></div>
     {error && <div className="gw-alert" role="alert">{error}</div>}{notice && <div className="gw-notice" role="status">{notice}</div>}
     {loading ? <div className="studio-panel gw-loading">Henter Growth-arbeidsflaten …</div> : <>
+      <div hidden={tab !== "focus"}><WorkFocus tasks={data.tasks} orderedTasks={orderedTasks} projects={projectName} busy={busy} update={(id, status) => send({ kind: "task", id, status }, "PATCH")} /></div>
       {tab === "overview" && <>
         <section className="gw-stats"><article><small>Aktive prosjekter</small><strong>{data.projects.filter(p => p.status === "active").length}</strong><span>{data.projects.length} totalt</span></article><article><small>Åpne oppgaver</small><strong>{openTasks.length}</strong><span>{data.tasks.length - openTasks.length} fullført</span></article><article><small>Kundebehov til vurdering</small><strong>{pendingRequests.length}</strong><span>Vurder før du lover levering</span></article><article><small>Oppgaver med verdimål</small><strong>{openTasks.filter(t => t.estimatedValueNok > 0).length}</strong><span>Estimater, ikke garantert inntekt</span></article></section>
         <section className="gw-grid"><article className="studio-panel gw-panel gw-next"><div className="gw-panel-heading"><div><small>NESTE GODE STEG</small><h2>{bestValue ? bestValue.title : "Gi arbeidet en retning"}</h2></div>{bestValue && <span className={`gw-priority gw-priority--${bestValue.priority}`}>{priorityLabels[bestValue.priority] || bestValue.priority}</span>}</div>{bestValue ? <><p>{bestValue.details || "Ingen tilleggsbeskrivelse."}</p><div className="gw-value"><strong>{new Intl.NumberFormat("nb-NO").format(bestValue.estimatedValueNok)} kr</strong><span>estimert verdi · {bestValue.estimatedHours} t</span><b>{new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format((bestValue.estimatedValueNok - bestValue.estimatedCostNok) / Math.max(bestValue.estimatedHours, 0.25))} kr / time etter direkte kostnader</b></div><div className="gw-task-meta"><span>{projectName.get(bestValue.projectId || "") || "Uten prosjekt"}</span><span>{bestValue.department}</span><span>{bestValue.dueDate ? `Frist ${new Date(`${bestValue.dueDate}T12:00:00`).toLocaleDateString("nb-NO")}` : "Ingen frist"}</span></div><button className="button button--dark" type="button" onClick={() => void send({ kind: "task", id: bestValue.id, status: bestValue.status === "todo" ? "doing" : "done" }, "PATCH")}>{bestValue.status === "todo" ? "Start oppgaven" : "Marker ferdig"}</button></> : <p>Opprett oppgaver med tidsbruk og forventet verdi for å se hva som kan være verdt å prioritere.</p>}</article>
