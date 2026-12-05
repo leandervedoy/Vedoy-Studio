@@ -3,14 +3,15 @@
 import { useState } from "react";
 import { routines, type RoutineStep } from "@/lib/work-routines";
 
-export function WorkTaskFields({ department, tags }: { department: string; tags: string[] }) {
+type EditableTask = { title: string; tag: string; details: string; department: string; priority: string; estimatedHours: number; estimatedCostNok: number };
+export function WorkTaskFields({ department, tags, task }: { department: string; tags: string[]; task?: EditableTask | null }) {
   const [sector, setSector] = useState("");
-  const [title, setTitle] = useState("");
-  const [tag, setTag] = useState("");
-  const [details, setDetails] = useState("");
-  const [team, setTeam] = useState(department);
-  const [priority, setPriority] = useState("normal");
-  const [hours, setHours] = useState("1");
+  const [title, setTitle] = useState(task?.title || "");
+  const [tag, setTag] = useState(task?.tag || "");
+  const [details, setDetails] = useState(task?.details || "");
+  const [team, setTeam] = useState(task?.department || department);
+  const [priority, setPriority] = useState(task?.priority || "normal");
+  const [hours, setHours] = useState(String(task?.estimatedHours ?? 1));
   const steps = routines.filter(r => !sector || r.sector === sector).flatMap(r => r.steps);
   const suggestions = steps.filter(s => (s.title + " " + s.tag).toLocaleLowerCase("nb").includes(title.trim().toLocaleLowerCase("nb"))).slice(0, 6);
 
@@ -41,7 +42,7 @@ export function WorkTaskFields({ department, tags }: { department: string; tags:
         <option value="normal">Normal</option><option value="high">Høy</option><option value="critical">Kritisk</option><option value="low">Lav</option>
       </select></label>
       <label>Estimert tidsbruk (timer)<input name="estimatedHours" type="number" required min="0.25" max="1000" step="0.25" value={hours} onChange={e => setHours(e.target.value)} /></label>
-      <label>Anslått direkte kostnad (kr)<input name="estimatedCostNok" type="number" min="0" max="100000000" step="1" defaultValue="0" /></label>
+      <label>Anslått direkte kostnad (kr)<input name="estimatedCostNok" type="number" min="0" max="100000000" step="1" defaultValue={task?.estimatedCostNok ?? 0} /></label>
     </div>
   </>;
 }

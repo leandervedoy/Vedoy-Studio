@@ -26,6 +26,13 @@ const { project } = await call("POST", { kind: "project", name: "Vår lansering"
 const view = await call("GET", null, 200);
 assert.equal(view.tasks.filter(task => task.projectId === project.id).length, 4);
 assert.equal((await call("GET", null, 200, other)).projects.length, 0);
+const first = view.tasks[0];
+const edit = { ...first, kind: "task", title: "Klargjør produktdetaljer", dueDate: "2027-01-12", assigneeEmail: "butikk@example.test" };
+await call("POST", edit, 200);
+await call("POST", edit, 409);
+const revised = (await call("GET", null, 200)).tasks.find(item => item.id === first.id);
+assert.equal(revised.dueDate, edit.dueDate);
+assert.equal(revised.assigneeEmail, edit.assigneeEmail);
 const { task } = await call("POST", { kind: "task", projectId: project.id, title: "Analyser salg", priority: "normal", visibility: "organization", tag: "Mersalg", estimatedValueNok: 500, estimatedCostNok: 100 }, 201);
 assert.equal(task.tag, "Mersalg");
 assert.equal(Number(task.estimatedCostNok), 100);
