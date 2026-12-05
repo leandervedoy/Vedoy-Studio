@@ -1,0 +1,28 @@
+/* Vedoy Document CSS syntax palette; additive and safe to import after document.css. */
+.vd-document .vd-code-block {
+ --vd-code-section:#c4b5fd;--vd-code-key:#cbd5e1;--vd-code-string:#93c5fd;
+ --vd-code-comment:#a3b3c5;--vd-code-number:#f9b87b;
+ --vd-code-punctuation:#c9d3e0;--vd-code-keyword:#fdba74;
+}
+.vd-document .vd-token-section {color:var(--vd-code-section)}
+.vd-document .vd-token-key {color:var(--vd-code-key)}
+.vd-document .vd-token-string {color:var(--vd-code-string)}
+.vd-document .vd-token-comment {color:var(--vd-code-comment)}
+.vd-document .vd-token-number {color:var(--vd-code-number)}
+.vd-document .vd-token-punctuation {color:var(--vd-code-punctuation)}
+.vd-document .vd-token-keyword {color:var(--vd-code-keyword)}
+.vd-document .vd-code-block pre {background:var(--vd-doc-code);color:var(--vd-doc-code-ink)}
+.vd-document .vd-code-block code {font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.vd-document .vd-code-block__header > span {overflow-wrap:anywhere}
+.vd-document .vd-code-block figcaption {padding:.65rem .9rem;margin:0}
+.vd-document .vd-code-block pre:focus-visible {outline:3px solid var(--vd-doc-accent);outline-offset:-3px}
+.vd-document .vd-code-block pre::-webkit-scrollbar {height:.6rem}
+.vd-document .vd-code-block pre::-webkit-scrollbar-thumb {background:#7b8796;border-radius:1rem}
+@media(max-width:480px){
+ .vd-document .vd-code-block__header {align-items:flex-start}
+ .vd-document .vd-code-block pre {padding:.875rem;font-size:.8rem}
+}
+@media print{
+ .vd-document .vd-code-block pre {white-space:pre-wrap;overflow-wrap:anywhere;color:black;background:#f0f0f0}
+ .vd-document .vd-code-block [class^="vd-token-"] {color:black!important}
+}
