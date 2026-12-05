@@ -4,6 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { safeStudioNext } from "@/lib/vedoy-owner-access.mjs";
 
+export const metadata = { manifest: "/growth/app.webmanifest", appleWebApp: { capable: true, title: "Growth" }, icons: { apple: "/growth/icon-192.png" } };
+
 export const dynamic = "force-dynamic";
 
 export default async function StudioLayout({ children }: { children: React.ReactNode }) {
