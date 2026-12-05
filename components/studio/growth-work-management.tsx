@@ -82,9 +82,9 @@ export function GrowthWorkManagement({ initialProjects, initialTasks, initialTag
     else setMessage(data.error || "Kunne ikke oppdatere oppgaven.");
   }
 
-  const filteredTasks = tasks.filter((task) => (view === "projects" ? true : true) && (task.title + " " + task.details + " " + task.department + " " + task.tags.join(" ")).toLocaleLowerCase("nb-NO").includes(query.toLocaleLowerCase("nb-NO")));
-  const openCount = tasks.filter((task) => task.status !== "done").length;
   const projectNames = new Map(projects.map((project) => [project.id, project.name]));
+  const filteredTasks = tasks.filter((task) => (task.title + " " + task.details + " " + task.department + " " + task.tags.join(" ") + " " + (projectNames.get(task.projectId) || "")).toLocaleLowerCase("nb-NO").includes(query.toLocaleLowerCase("nb-NO")));
+  const openCount = tasks.filter((task) => task.status !== "done").length;
 
   return <section className="growth-work">
     <div className="growth-work__summary"><article><small>AKTIVE PROSJEKTER</small><strong>{projects.filter((project) => project.status === "active").length}</strong><span>{projects.length} totalt</span></article><article><small>ÅPNE OPPGAVER</small><strong>{openCount}</strong><span>{tasks.length ? Math.round((tasks.filter((task) => task.status === "done").length / tasks.length) * 100) + "% fullført" : "Start med neste konkrete steg"}</span></article><article><small>EGNE TAGGER</small><strong>{tags.length}</strong><span>Gjenbrukes på nye oppgaver</span></article></div>
