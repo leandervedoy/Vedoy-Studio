@@ -29,7 +29,7 @@ export async function GET() {
     const { sql, organizationId, session, department } = state;
     const owner = ["owner", "admin", "vedoy_owner"].includes(session.role);
     const [projects, tasks, requests] = await Promise.all([
-      sql`select id, name, description, request_token as "requestToken", status, created_at as "createdAt" from growth_work_projects where organization_id = ${organizationId} order by created_at desc`,
+      sql`select id, xmin::text as revision, name, description, case when ${owner} then revenue_nok end as "revenueNok", case when ${owner} then direct_cost_nok end as "directCostNok", request_token as "requestToken", status, created_at as "createdAt" from growth_work_projects where organization_id = ${organizationId} order by created_at desc`,
       owner
         ? sql`select id, project_id as "projectId", title, details, department, visibility, assignee_email as "assigneeEmail", priority, status, to_char(due_date, 'YYYY-MM-DD') as "dueDate", tag, estimated_cost_nok as "estimatedCostNok", estimated_value_nok as "estimatedValueNok", estimated_hours as "estimatedHours", created_at as "createdAt" from growth_tasks where organization_id = ${organizationId} order by case priority when 'critical' then 0 when 'high' then 1 when 'normal' then 2 else 3 end, due_date asc nulls last, created_at desc`
         : sql`select id, project_id as "projectId", title, details, department, visibility, assignee_email as "assigneeEmail", priority, status, to_char(due_date, 'YYYY-MM-DD') as "dueDate", tag, estimated_cost_nok as "estimatedCostNok", estimated_value_nok as "estimatedValueNok", estimated_hours as "estimatedHours", created_at as "createdAt" from growth_tasks where organization_id = ${organizationId} and (visibility = 'organization' or department = ${department} or lower(assignee_email) = ${session.email.toLowerCase()}) order by case priority when 'critical' then 0 when 'high' then 1 when 'normal' then 2 else 3 end, due_date asc nulls last, created_at desc`,
@@ -114,6 +114,18 @@ export async function PATCH(request: Request) {
     const body = await request.json() as Record<string, unknown>;
     const recordId = clean(body.id, 100);
     if (!recordId) return NextResponse.json({ error: "Mangler ID." }, { status: 400 });
+    if (body.kind === "project") {
+      if (!["owner", "admin", "vedoy_owner"].includes(session.role)) return NextResponse.json({ error: "Bare administratorer kan endre prosjektoppgjøret." }, { status: 403 });
+      const status = clean(body.status, 20);
+      const amounts = [body.revenueNok, body.directCostNok];
+      if (!["active", "paused", "done"].includes(status) || !amounts.every(amount => typeof amount === "string" && /^\d{1,12}(?:\.\d{1,2})?$/.test(amount))) {
+        return NextResponse.json({ error: "Oppgi gyldig prosjektstatus og beløp med inntil to desimaler." }, { status: 400 });
+      }
+      const [project] = await sql`update growth_work_projects set status = ${status},
+        revenue_nok = ${String(body.revenueNok)}, direct_cost_nok = ${String(body.directCostNok)}, updated_at = now()
+        where organization_id = ${organizationId} and id = ${recordId} and xmin::text = ${clean(body.revision, 24)} returning id`;
+      return project ? NextResponse.json({ project }) : NextResponse.json({ error: "Prosjektet er endret. Last siden på nytt før du lagrer." }, { status: 409 });
+    }
     if (body.kind === "task") {
       const status = clean(body.status, 20);
       if (!taskStatuses.includes(status as typeof taskStatuses[number])) return NextResponse.json({ error: "Ugyldig oppgavestatus." }, { status: 400 });

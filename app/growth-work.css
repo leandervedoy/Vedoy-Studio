@@ -6,3 +6,8 @@
 .gw-suggestions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .gw-suggestions button { padding: .45rem .8rem; color: #18452e; background: #edf5ee; border: 1px solid #a6c6ae; border-radius: .7rem; cursor: pointer; }
 .gw-suggestions button:focus-visible { outline: 2px solid #18452e; outline-offset: 2px; }
+.gw-accounts { margin-top: .8rem; }
+.gw-accounts summary { cursor: pointer; color: #234c37; }
+.gw-accounts form, .gw-accounts label { display: grid; gap: .5rem; }
+.gw-accounts form { max-width: 28rem; margin: 1rem 0; gap: 1rem; }
+.gw-accounts input, .gw-accounts select { min-height: 42px; border: 1px solid #abbcaf; border-radius: .5rem; padding: .5rem; font: inherit; }

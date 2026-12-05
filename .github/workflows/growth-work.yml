@@ -1,0 +1,45 @@
+name: Growth work integration
+on:
+  pull_request:
+    paths:
+      - 'app/api/studio/work/**'
+      - 'app/api/work-request/**'
+      - 'components/studio/work-*.tsx'
+      - 'lib/work-routines.ts'
+      - 'data/migrations/20261205_growth_work_management.sql'
+      - 'scripts/verify-growth-work.mjs'
+      - '.github/workflows/growth-work.yml'
+permissions:
+  contents: read
+jobs:
+  workflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: growth_ci
+          POSTGRES_PASSWORD: ci_only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 4s --health-retries 15
+    env:
+      DATABASE_URL: postgres://postgres:ci_only@localhost:5432/growth_ci
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: |
+          export SESSION_SECRET="$(openssl rand -hex 32)"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "create table organizations (id text primary key); insert into organizations values ('org_ci_a'), ('org_ci_b');"
+          node scripts/migrate-team.mjs
+          node scripts/migrate-growth-work.mjs
+          node scripts/migrate-growth-work.mjs
+          npm run dev -- --hostname 127.0.0.1 --port 3022 > "$RUNNER_TEMP/growth-next.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:3022/robots.txt > /dev/null || curl -sS http://127.0.0.1:3022/login > /dev/null
+          node scripts/verify-growth-work.mjs

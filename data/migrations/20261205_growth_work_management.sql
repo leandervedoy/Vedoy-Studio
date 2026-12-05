@@ -57,3 +57,5 @@ alter table growth_work_requests enable row level security;
 
 alter table growth_tasks add column if not exists tag text not null default '';
 alter table growth_tasks add column if not exists estimated_cost_nok integer not null default 0 check (estimated_cost_nok >= 0);
+alter table growth_work_projects add column if not exists revenue_nok numeric(14,2) not null default 0 check (revenue_nok >= 0);
+alter table growth_work_projects add column if not exists direct_cost_nok numeric(14,2) not null default 0 check (direct_cost_nok >= 0);
