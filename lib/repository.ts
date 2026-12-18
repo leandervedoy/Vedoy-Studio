@@ -1106,13 +1106,13 @@ export async function revokeStudioNoteShare(noteId: string): Promise<void> {
   await sql`update studio_note_shares set revoked_at = now() where note_id = ${noteId} and organization_id = ${ORGANIZATION_ID}`;
 }
 
-export async function getSharedStudioNote(token: string): Promise<StudioNote | null> {
+export async function getSharedStudioNote(token: string, organizationId: string): Promise<StudioNote | null> {
   const sql = requireDatabase();
   const rows = await sql<StudioNote[]>`
     select n.id, n.organization_id as "organizationId", n.title, n.content, n.color, n.pinned, n.notebook, n.section, n.tags,
       n.created_at as "createdAt", n.updated_at as "updatedAt"
     from studio_notes n join studio_note_shares s on s.note_id = n.id
-    where s.token = ${token} and s.revoked_at is null limit 1
+    where s.token = ${token} and s.organization_id = ${organizationId} and n.organization_id = ${organizationId} and s.revoked_at is null limit 1
   `;
   const note = rows[0];
   return note ? { ...note, tags: Array.isArray(note.tags) ? note.tags.map(String) : [], createdAt: asIso(note.createdAt), updatedAt: asIso(note.updatedAt) } : null;
