@@ -2,6 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { SessionPayload } from "@/lib/types";
+import { getSql } from "@/lib/db";
+import { shieldOwner, shieldLegacyRole, LEGACY_ORG } from "@/lib/vedoy-shield-access.mjs";
 
 const COOKIE_NAME = "vedoy_studio_session";
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7;
@@ -45,16 +47,36 @@ export function verifySessionToken(token: string | undefined): SessionPayload | 
 
   try {
     const payload = JSON.parse(decode(encoded)) as SessionPayload;
-    if (!payload.email || !payload.organizationId || payload.expiresAt < Math.floor(Date.now() / 1000)) return null;
+    if (typeof payload.email !== "string" || !payload.email || typeof payload.organizationId !== "string" || !payload.organizationId || !Number.isFinite(payload.expiresAt) || payload.expiresAt <= Math.floor(Date.now() / 1000)) return null;
     return payload;
   } catch {
     return null;
   }
 }
 
+export function studioAllowedEmails(): string[] {
+  return (process.env.STUDIO_ALLOWED_EMAILS || process.env.ADMIN_EMAIL || "").split(",").map(v=>v.trim().toLowerCase()).filter(Boolean);
+}
+
+/** Shield: recheck membership on every private request. Legacy modules are single-tenant. */
+export async function validateStudioSession(session: SessionPayload | null): Promise<SessionPayload | null> {
+  if (!session || session.organizationId !== LEGACY_ORG) return null;
+  if (shieldOwner(session)) return session;
+  const allowed = studioAllowedEmails();
+  if (!allowed.includes(session.email.trim().toLowerCase())) return null;
+  try {
+    const sql = getSql();
+    if (!sql) return null;
+    const rows = await sql<{role:string}[]>`select role from growth_team_members where organization_id = ${session.organizationId} and lower(email) = ${session.email.trim().toLowerCase()} limit 2`;
+    if (rows.length !== 1) return null;
+    const role = shieldLegacyRole(session, allowed, rows[0].role);
+    return role ? {...session, role} : null;
+  } catch { return null; }
+}
+
 export async function getSession(): Promise<SessionPayload | null> {
   const cookieStore = await cookies();
-  return verifySessionToken(cookieStore.get(COOKIE_NAME)?.value);
+  return validateStudioSession(verifySessionToken(cookieStore.get(COOKIE_NAME)?.value));
 }
 
 export async function requireSession(): Promise<SessionPayload> {
