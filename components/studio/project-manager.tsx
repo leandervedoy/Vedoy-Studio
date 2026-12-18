@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import { ProjectLicense } from "@/components/studio/project-license";
 import type { StudioProject } from "@/lib/types";
 import { formatDateTime } from "@/lib/utils";
 
@@ -54,7 +55,7 @@ export function ProjectManager({ initialProjects }: { initialProjects: StudioPro
           <div><small>Rammeverk</small><span>{project.framework}</span></div>
           <div><small>Siste deploy</small><span>{formatDateTime(project.lastDeployAt)}</span></div>
           <button className="icon-button" type="button" aria-label={`Vis detaljer for ${project.name}`} onClick={() => setExpandedId((current) => current === project.id ? undefined : project.id)}>{expandedId === project.id ? "×" : "•••"}</button>
-        </div>{expandedId === project.id && <div className="project-entry__details"><div><small>DRIFT</small><strong>{project.region}</strong></div><div><small>TRAFIKK</small><strong>{new Intl.NumberFormat("nb-NO").format(project.monthlyRequests)} forespørsler</strong></div><div><small>OPPRETTET</small><strong>{formatDateTime(project.createdAt)}</strong></div><a className="button button--small button--ghost" href={`https://${project.productionUrl}`} target="_blank" rel="noreferrer">Åpne produksjon ↗</a></div>}</article>) : <p className="project-empty">Fant ingen prosjekter med dette søket.</p>}
+        </div>{expandedId === project.id && <div className="project-entry__details"><div><small>DRIFT</small><strong>{project.region}</strong></div><div><small>TRAFIKK</small><strong>{new Intl.NumberFormat("nb-NO").format(project.monthlyRequests)} forespørsler</strong></div><div><small>OPPRETTET</small><strong>{formatDateTime(project.createdAt)}</strong></div><a className="button button--small button--ghost" href={`https://${project.productionUrl}`} target="_blank" rel="noreferrer">Åpne produksjon ↗</a><ProjectLicense key={project.id} projectId={project.id}/></div>}</article>) : <p className="project-empty">Fant ingen prosjekter med dette søket.</p>}
       </div>
       {open && (
         <div className="modal" role="dialog" aria-modal="true" aria-labelledby="new-project-title">
