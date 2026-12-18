@@ -29,6 +29,7 @@ const sections: NavSection[] = [
   {
     label: "Drift",
     items: [
+      { href: "/studio/tasks", icon: "☷", label: "Oppgaver og prosjekter" },
       { href: "/studio/requests", icon: "✦", label: "Henvendelser" },
       { href: "/studio/canvas", icon: "▤", label: "Vedøy Canvas" },
       { href: "/studio/hours", icon: "◷", label: "Timeregistrering" },
