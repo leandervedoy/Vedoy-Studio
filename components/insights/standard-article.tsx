@@ -5,12 +5,6 @@ import type { InsightArticle } from "@/lib/insights-articles";
 import articleStyles from "@/app/insights/insights.module.css";
 import { DEFAULT_PREFERENCES, ReaderPreferenceIntro, type ReaderPreferences } from "./reader-preference-intro";
 
-function withLinks(text: string) {
-  return text.split(/(https?:\/\/[^\s]+)/g).map((part, index) => /^https?:\/\//.test(part)
-    ? <a key={index} href={part} target="_blank" rel="noreferrer">{part}</a>
-    : part);
-}
-
 export function InsightsStandardArticle({ sections }: { sections: InsightArticle["sections"] }) {
   const [introOpen, setIntroOpen] = useState(false);
   const [preferences, setPreferences] = useState<ReaderPreferences>(DEFAULT_PREFERENCES);
@@ -53,7 +47,7 @@ export function InsightsStandardArticle({ sections }: { sections: InsightArticle
           <section key={section.heading}>
             <div className={articleStyles.chapterNumber}>{String(index + 1).padStart(2, "0")}</div>
             <h2>{section.heading}</h2>
-            {section.paragraphs.slice(0, paragraphsToDisplay).map((paragraph, index) => <p key={index}>{withLinks(paragraph)}</p>)}
+            {section.paragraphs.slice(0, paragraphsToDisplay).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           </section>
         ))}
       </div>

@@ -8,9 +8,6 @@ export type InsightArticle = {
   author: string;
   journalist?: string;
   editor?: string;
-  seoTitle?: string;
-  tags?: readonly string[];
-  coverImage?: { src: string; alt: string; caption: string };
   disclosure?: string;
   articleCta?: { eyebrow: string; title: string; description: string; href: string; linkText: string };
   sections: ReadonlyArray<{ heading: string; paragraphs: ReadonlyArray<string> }>;
@@ -882,60 +879,6 @@ export const INSIGHT_ARTICLES: readonly InsightArticle[] = [
           "Bedrifter som vil diskutere en framtidig leveringsløsning kan se Vedoy Deliver-piloten og sende en uforpliktende forespørsel. Målet er å gjøre lokal handel enklere – med åpenhet om hva som fungerer i dag, og hva som fortsatt er under utvikling."
         ]
       }
-    ]
-  },
-  {
-    slug: "ki-tar-juniorjobbene-arbeidsliv",
-    title: "Alle vil ansette eksperter. Færre vil lage dem.",
-    seoTitle: "KI tar juniorjobbene: Alle vil ha eksperter, færre lager dem",
-    excerpt: "Kunstig intelligens tar over nybegynnerjobbene og færre juniorstillinger lyses ut. Hva skjer med norsk arbeidsliv når unge mister mengdetreningen?",
-    category: "Samfunn",
-    tags: ["Næringsliv", "Teknologi", "Arbeidsliv", "KI"],
-    publishedAt: "2026-12-19T09:00:00+01:00",
-    readingMinutes: 7,
-    author: "Eiolf-Leander Haugsnes Vedøy",
-    journalist: "Eiolf-Leander Haugsnes Vedøy",
-    editor: "Eiolf-Leander Haugsnes Vedøy",
-    coverImage: {
-      src: "/insights-juniorjobber-office.png",
-      alt: "Tom kontorpult med bærbar PC i forgrunnen og eldre kolleger i samtale bak en glassvegg, som illustrerer færre juniorstillinger i arbeidslivet.",
-      caption: "Når kunstig intelligens tar over de første arbeidsoppgavene, hvor skal neste generasjon få mengdetreningen sin? Illustrasjonsfoto."
-    },
-    disclosure: "Vedoy Insights er utgitt av Vedøy. Artikkelen skiller mellom observerte utviklingstrekk og årsakssammenhenger som fortsatt er usikre.",
-    sections: [
-      { heading: "Den usynlige læretiden", paragraphs: [
-        "Tenk tilbake på hvordan du faktisk lærte faget ditt. For de fleste av oss skjedde det ikke i forelesningssalen, men gjennom hundrevis av timer med tilsynelatende kjedelige oppgaver. Du skrev førsteutkast som ble slaktet av en mer erfaren kollega. Du ryddet i regneark, leste korrektur, lagde enkle presentasjoner eller svarte på rutinespørsmål fra kunder.",
-        "Der og da føltes det som pliktøvelser. I ettertid ser vi hva det egentlig var: mengdetrening. Det var gjennom feilene i de små oppgavene at vi bygget magefølelsen, dømmekraften og evnen til å se når noe skurrer."
-      ]},
-      { heading: "Derfor blir inngangsrollene færre", paragraphs: [
-        "I dag er det nettopp disse avgrensede oppgavene kunstig intelligens løser raskest og billigst. For en bedriftsleder kan det kortsiktige regnestykket være fristende: Én erfaren ansatt med gode KI-verktøy kan utføre mer, mens opplæring av nyutdannede krever tid og oppfølging.",
-        "Utviklingen er ikke lenger bare en teori. Randstads globale analyse av over 126 millioner stillingsutlysninger viser at andelen utlyste stillinger på inngangsnivå falt med 29 prosentpoeng fra januar 2024 til juli 2025. I teknologisektoren falt juniorroller med 0–2 års erfaring med 35 prosentpoeng, mens roller som krevde over ti års erfaring økte med 6 prosentpoeng.",
-        "Tallene dokumenterer en endring i utlysninger, ikke at KI alene er årsaken. Randstad peker selv på et arbeidsmarked i rask endring og global uro i tillegg til økt bruk av KI."
-      ]},
-      { heading: "Et varselsignal fra USA", paragraphs: [
-        "Ferske amerikanske lønnsdata fra Stanford Digital Economy Lab peker i samme retning, men med en viktig reservasjon. For arbeidstakere mellom 22 og 25 år i yrker med høy KI-eksponering lå sysselsettingen i juni 2026 om lag 19 prosent under nivået den ville hatt dersom den hadde fulgt utviklingen blant jevnaldrende i mindre KI-utsatte yrker.",
-        "Forskerne finner ikke bred, økonomiomfattende fortrengning og understreker at mønstrene er beskrivende, ikke kausale. De ser likevel at tilpasningen først og fremst skjer gjennom færre nyansettelser av unge, ikke gjennom flere oppsigelser."
-      ]},
-      { heading: "Norske tall: Unge mister læringsarenaene på jobb", paragraphs: [
-        "Her hjemme viser YS Arbeidslivsbarometer for 2026 hvordan skiftet allerede merkes. Andelen unge som opplever at spesialkunnskapene deres er nyttige på jobb, falt fra 65,4 prosent i 2021 til 50,4 prosent i 2026. Samtidig økte opplevelsen av omstillingsrisiko fra 13,6 til 20,0 prosent.",
-        "YS-leder Hans-Erik Skjæggerud advarer mot at unge kan miste læringsarenaene når KI tar over de første utkastene, kundehenvendelsene og datasettene. Det er et faglig og politisk standpunkt, men også en viktig påminnelse om at automatisering må følges av bevisst opplæring.",
-        "Bildet er mer nyansert enn de mest dramatiske overskriftene. En studie fra NTNU og European University Institute med norske arbeidsmarkedsdata fram til mars 2025 finner foreløpig ingen statistisk signifikant fortrengning av unge i KI-utsatte yrker. Forskerne ser en svak tendens, men sier uttrykkelig at effekten er for liten til å kunne tilskrives KI."
-      ]},
-      { heading: "Risikoen for et ekspertunderskudd", paragraphs: [
-        "Når maskinene leverer utkast, analyser og kodesnutter på sekunder, endres rollen vår fra å produsere til å vurdere. Men å vurdere kvaliteten på noe en maskin har laget, er ofte vanskeligere enn å lage det selv – særlig hvis du aldri har øvd på håndverket fra bunnen av.",
-        "Hvis en hel generasjon går rett inn i arbeidslivet som redaktører av maskinprodusert innhold uten å ha kjent motstanden i selve arbeidet, risikerer vi et ekspertunderskudd. Virksomheter kan se effektive ut på overflaten, men bli sårbare når noe uforutsett skjer og teknologien ikke har svaret."
-      ]},
-      { heading: "Fremtidens konkurransefortrinn kan ikke automatiseres", paragraphs: [
-        "Dette er ikke et argument for å bremse den teknologiske utviklingen eller tvinge unge til unødvendig papirarbeid av nostalgi. Men både næringslivet og utdanningssystemet må designe nye måter å lære på.",
-        "Kanskje blir de mest verdifulle bedriftene det neste tiåret ikke de som kutter flest nybegynnerstillinger, men de som bevisst bygger læringsløp. Bedrifter som slipper unge talenter tett på vanskelige beslutninger tidlig, og bruker KI som sparringspartner i opplæringen – ikke som erstatning for den.",
-        "Et samfunn kan automatisere mye. Erfaring må fortsatt bygges."
-      ]},
-      { heading: "Kilder", paragraphs: [
-        "Randstad / Kode24 (17. november 2025): https://kommunikasjon.ntb.no/pressemelding/18722375/teknologijobbene-for-de-yngste-forsvinner-i-rekordfart?publisherId=89965&lang=no · https://www.kode24.no/artikkel/mener-ki-spiser-juniorjobber-dramatisk-utvikling/249546",
-        "YS Arbeidslivsbarometer (2026): https://ys.no/nyheter/ys-arbeidslivsbarometer/unge-sliter-samtidig-som-ki-tar-over/",
-        "Stanford Digital Economy Lab (12. august 2026): https://digitaleconomy.stanford.edu/news/canariesaug26/",
-        "NTNU / forskning.no (5. august 2026): https://www.forskning.no/arbeidsliv-kunstig-intelligens-ntnu/ki-fortrenger-ikke-unge-jobbsokere-enna/2688931"
-      ]}
     ]
   }
 ];
