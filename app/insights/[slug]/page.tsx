@@ -21,7 +21,7 @@ export async function generateMetadata({params}: PageProps): Promise<Metadata> {
   const found = getInsightArticle((await params).slug);
   if (!found) return {};
   return {
-    title: found.title,
+    title: found.seoTitle ?? found.title,
     icons: { icon: "/insights-mark.svg" },
     description: found.excerpt,
     alternates: { canonical: "/insights/"+found.slug },
@@ -39,7 +39,9 @@ export default async function InsightArticlePage({params}: PageProps) {
       <div className={styles.articleMeta}><span>{found.category}</span><time dateTime={found.publishedAt}>{new Date(found.publishedAt).toLocaleDateString("nb-NO",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Oslo"})}</time><span>{found.readingMinutes} min lesing</span></div>
       <h1>{found.title}</h1>
       <p className={styles.articleLead}>{found.excerpt}</p>
-      <p className={styles.byline}>{found.editor && found.editor === (found.journalist ?? found.author) ? <>Journalist og ansvarlig redaktør: {found.editor}<br /></> : <>{(found.journalist ?? found.author) === "Vedoy Insights" ? "Redaksjon: " : "Journalist: "}{found.journalist ?? found.author}<br />{found.editor ? <>Ansvarlig redaktør: {found.editor}<br /></> : null}</>}Publisert: <time dateTime={found.publishedAt}>{new Date(found.publishedAt).toLocaleDateString("nb-NO",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Oslo"})}</time></p>
+      {found.coverImage ? <figure className={styles.cover}><img src={found.coverImage.src} alt={found.coverImage.alt}/><figcaption>{found.coverImage.caption}</figcaption></figure> : null}
+      <div className={styles.authorCard}><img src="/vedoy-mark.svg" alt="" aria-hidden="true"/><p><strong>{found.editor && found.editor === (found.journalist ?? found.author) ? `${found.editor} – Redaktør og journalist` : `Journalist: ${found.journalist ?? found.author}`}</strong><span>Publisert: <time dateTime={found.publishedAt}>{new Date(found.publishedAt).toLocaleDateString("nb-NO",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Oslo"})}</time></span></p></div>
+      {found.tags?.length ? <ul className={styles.tags} aria-label="Emneknagger">{found.tags.map(tag=><li key={tag}>#{tag}</li>)}</ul> : null}
       {found.slug === "hva-er-kvanteteknologi-forklart-uten-mysterier" ? (
         <QuantumInteractiveArticle sections={found.sections} />
       ) : (
