@@ -46,6 +46,7 @@ export function PublicFooter() {
           </div>
         ))}
       </div>
+      <div className="container studio-app-downloads" aria-label="Last ned Vedøy-appene"><div><span>VEDØY PÅ MOBIL</span><h3>Ta Vedøy med deg.</h3><p>Android-testapper (APK).</p></div><div className="studio-app-downloads__links"><a href="/downloads/growth-internal-v1.apk" download>Last ned Vedøy Growth ↗</a><a href="/downloads/vedo-internal-v1.apk" download>Last ned VeDo ↗</a></div></div>
       <div className="container public-footer__bottom">
         <p>© {new Date().getFullYear()} Vedøy. Org.nr. 937 024 622.</p>
         <p>Bygget for små virksomheter med store planer.</p>
