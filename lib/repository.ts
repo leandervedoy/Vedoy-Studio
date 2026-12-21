@@ -1239,3 +1239,26 @@ export function listAcademyCourses(): AcademyCourse[] {
 export function isUsingDatabase(): boolean {
   return databaseEnabled();
 }
+
+/** New organization-scoped project operations; never fall back to demo cross-tenant data. */
+export async function listProjectsForOrganization(organizationId: string): Promise<StudioProject[]> {
+ const sql=getSql();if(!sql) throw new Error("Prosjektdatabasen er utilgjengelig.");
+ const rows=await sql<StudioProject[]>`select id,organization_id as "organizationId",name,slug,framework,status,
+ production_url as "productionUrl",region,last_deploy_at as "lastDeployAt",
+ monthly_requests as "monthlyRequests",created_at as "createdAt"
+ from projects where organization_id=${organizationId} order by created_at desc`;
+ return rows.map(row=>({...row,lastDeployAt:asIso(row.lastDeployAt),createdAt:asIso(row.createdAt),monthlyRequests:Number(row.monthlyRequests)}));
+}
+export async function createProjectForOrganization(organizationId:string,input:{name:string;framework?:string;productionUrl?:string}):Promise<StudioProject>{
+ const sql=getSql();if(!sql)throw new Error("Prosjektdatabasen er utilgjengelig.");
+ const id=randomId("prj"),name=input.name.trim(),slug=slugify(name);
+ if(name.length<2||name.length>120)throw new Error("Ugyldig prosjektnavn.");
+ const url=input.productionUrl?.trim()||slug+".vedoy.site";
+ const rows=await sql<StudioProject[]>`insert into projects
+ (id,organization_id,name,slug,framework,status,production_url,region,last_deploy_at,monthly_requests,created_at)
+ values(${id},${organizationId},${name},${slug},${input.framework?.trim()||"Next.js"},'building',
+ ${url},'Frankfurt',now(),0,now())
+ returning id,organization_id as "organizationId",name,slug,framework,status,
+ production_url as "productionUrl",region,last_deploy_at as "lastDeployAt",monthly_requests as "monthlyRequests",created_at as "createdAt"`;
+ return {...rows[0],lastDeployAt:asIso(rows[0].lastDeployAt),createdAt:asIso(rows[0].createdAt),monthlyRequests:Number(rows[0].monthlyRequests)};
+}
