@@ -34,7 +34,8 @@
     "verify:services": "node --env-file-if-exists=.env.local scripts/verify-services.mjs",
     "verify:services-api": "node --env-file-if-exists=.env.local scripts/verify-services-api.mjs",
     "test": "node --test tests/*.test.mjs",
-    "postinstall": "npm run build:booking && npm run build:notes"
+    "postinstall": "npm run build:booking && npm run build:notes",
+    "test:shield": "node --test packages/shield/test/*.test.mjs tools/vedoy-shield/test/*.test.mjs && node scripts/verify-shield-package.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.53",

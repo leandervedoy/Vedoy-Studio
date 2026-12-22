@@ -1,0 +1,23 @@
+{
+  "name": "@vedoy/shield",
+  "version": "0.1.0",
+  "description": "Standalone Vedoy Shield toolkit: library, CLI and read-only license checks.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "exports": {
+    ".": { "types": "./src/index.d.mts", "import": "./src/index.mjs" },
+    "./licenses": { "types": "./src/licenses.d.mts", "import": "./src/licenses.mjs" },
+    "./toolkit": "./src/installer.mjs",
+    "./catalog": "./src/catalog.mjs"
+  },
+  "bin": { "vedoy-shield": "./bin/vedoy-shield.mjs" },
+  "files": ["src", "bin", "README.md"],
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leandervedoy/Vedoy-Studio.git",
+    "directory": "packages/shield"
+  }
+}

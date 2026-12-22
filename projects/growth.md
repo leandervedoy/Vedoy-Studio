@@ -1,6 +1,6 @@
 # Growth – hovedprogramvaren
 
-Growth er den samlede arbeidsflaten for virksomheten. Shield, Server Manager og Monetize er moduler under Growth og kan selv inneholde funksjoner og separate prosjekter.
+Growth er den samlede arbeidsflaten for virksomheten. Growth integrerer Shield, Server Manager og Monetize. Shield er et selvstendig sikkerhetsverktøy; Growth viser resultater og administrerer tilhørende arbeidsflyter.
 
 ## Hvor hovedversjonen ligger
 
@@ -13,7 +13,7 @@ Growth er den samlede arbeidsflaten for virksomheten. Shield, Server Manager og 
 
 | Område | Sider / kildekode i Studio | Rolle |
 |---|---|---|
-| Shield | `lib/vedoy-shield-headers.mjs`, `tools/vedoy-shield/`, `rust/vedoy-shield-core/` | Sikkerhetsfunksjoner og underprosjekter; se [Shield](shield.md) |
+| Shield | `packages/shield/`, `lib/vedoy-shield-headers.mjs`, `rust/vedoy-shield-core/` | Sikkerhetsfunksjoner og underprosjekter; se [Shield](shield.md) |
 | Server Manager | `app/studio/domains/`, `app/studio/databases/`, `app/studio/monitoring/`, `app/api/cloud/` | Samler driftsområdet; se [Server Manager](server-manager.md) |
 | Monetize | `app/monetize/`, `app/studio/advertize/`, `app/api/advertize/` | Annonser, engasjement, statistikk og belønninger; se [Monetize](monetize.md) |
 | CRM og kunder | `app/studio/customers/`, `app/studio/requests/` | Kunder og henvendelser |
