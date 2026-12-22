@@ -40,7 +40,7 @@ const sections: NavSection[] = [
   },
   {
     label: "Organisasjon",
-    items: [{ href: "/studio/marketing", icon: "✺", label: "Markedsføring", adminOnly: true }]
+    items: [{ href: "/studio/marketing", icon: "✺", label: "Markedsføring", adminOnly: true }, { href: "/studio/organisation-standards", icon: "▤", label: "Standards, Policies & Templates" }]
   },
   {
     label: "Voks",
@@ -52,7 +52,7 @@ const sections: NavSection[] = [
       { href: "/studio/insights", icon: "▤", label: "Insights" },
  { href: "/studio/account", icon: "◎", label: "Konto og profil" },
       { href: "/studio/vedi", icon: "✦", label: "Vedi AI", locked: true },
-      { href: "/studio/academy", icon: "◇", label: "Academy" }
+      { href: "/studio/academy", icon: "◇", label: "Academy" }, { href: "/studio/development-log", icon: "↻", label: "Development Log" }
     ]
   },
   {
