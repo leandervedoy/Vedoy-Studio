@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { createSessionToken, sessionCookie } from "@/lib/auth";
+import { createSessionToken, sessionCookie, validateStudioSession, studioAllowedEmails } from "@/lib/auth";
+import { verifiedSubject as isVerifiedSubject } from "@/lib/vedoy-shield-access.mjs";
 import { newCloudCookie } from "@/lib/vedoy-cloud";
 import { getTeamSessionRole, syncTeamMemberOnLogin } from "@/lib/repository";
 import { supabaseOAuthUrlFromEnv, safeStudioNext } from "@/lib/vedoy-owner-access.mjs";
@@ -111,32 +112,26 @@ export async function GET(request: NextRequest) {
     return response;
   }
 
-  const allowedEmails = (process.env.STUDIO_ALLOWED_EMAILS || process.env.ADMIN_EMAIL || "")
-    .split(",")
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-  const studioAccess = allowedEmails.includes(email) || (email === "leander@vedoy.store" && user.email_verified === true);
-  if (!studioAccess) {
-    return loginError(request, "Vedøy-kontoen er gyldig, men har ikke tilgang til Vedøy Studio ennå.");
-  }
-
   const name = user.preferred_username?.trim() || user.name?.trim() || email.split("@")[0];
   const avatarUrl = user.picture?.startsWith("https://") ? user.picture : undefined;
+  if (!isVerifiedSubject(user.sub)) return loginError(request, "Vedøy Login oppga ikke en gyldig brukeridentitet.");
   const isVerifiedVedoyOwner = email === "leander@vedoy.store" && user.email_verified === true;
-  const owner = isVerifiedVedoyOwner || email === process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  await syncTeamMemberOnLogin({ email, name, avatarUrl, owner });
-  const verifiedSubject = user.email_verified === true && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(user.sub || "") ? user.sub : undefined;
-  const token = createSessionToken({
-    email,
-    userId: verifiedSubject,
-    name,
-    avatarUrl,
-    organizationId: "org_vedoy",
-    role: isVerifiedVedoyOwner ? "vedoy_owner" : owner ? "owner" : await getTeamSessionRole(email),
-  });
-  const response = NextResponse.redirect(new URL(next, request.url));
-  response.cookies.set(sessionCookie(token));
-  if (user.sub && user.email_verified === true) response.cookies.set(newCloudCookie({ sub: user.sub, email, name }));
-  clearTemporaryCookies(response);
-  return response;
+  if (!isVerifiedVedoyOwner && !studioAllowedEmails().includes(email)) return loginError(request, "Ingen godkjent Growth-tilgang.");
+  try {
+    const role = isVerifiedVedoyOwner ? "vedoy_owner" as const : await getTeamSessionRole(email);
+    const candidate = { email, userId:user.sub, name, avatarUrl, organizationId:"org_vedoy", role, expiresAt:Math.floor(Date.now()/1000)+60 };
+    const allowed = await validateStudioSession(candidate);
+    if (!allowed) return loginError(request, "Ingen aktiv administratorrettighet for dette arbeidsområdet.");
+    if (isVerifiedVedoyOwner) {
+      // Owner identity is provisioned separately. A DB outage must not create other memberships.
+      try { await syncTeamMemberOnLogin({ email, name, avatarUrl, owner:true }); } catch {}
+    }
+    const {expiresAt: _expiresAt, ...claims} = allowed;
+    const token = createSessionToken(claims);
+    const response = NextResponse.redirect(new URL(next, request.url));
+    response.cookies.set(sessionCookie(token));
+    if (user.sub) response.cookies.set(newCloudCookie({ sub:user.sub, email, name }));
+    clearTemporaryCookies(response);
+    return response;
+  } catch { return loginError(request, "Growth-tilgang kunne ikke bekreftes."); }
 }
