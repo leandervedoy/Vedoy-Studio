@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ModuleHeader } from "@/components/studio/module-header";
 import { VedoyManagerConsole } from "@/components/studio/vedoy-manager-console";
 import { OwnerReauth } from "@/components/studio/owner-reauth";
@@ -20,6 +21,7 @@ export default async function VedoyManagerPage() {
     <ModuleHeader eyebrow="VEDØY · EIERVERKTØY" title="Vedøy Manager"
       description="Administrer publiserte priser, nettsideinnhold, roller og kundeforespørsler fra ett kontrollsenter."
       badge="VEDØY OWNER" />
+    <p><Link href="/studio/vedoy-manager/super-customers" className="button button--dark">Super Kunde – behandle søknader →</Link></p>
     <VedoyManagerConsole />
   </>;
 }
