@@ -10,7 +10,7 @@ import type { SessionPayload } from "@/lib/types";
 
 type Profile = Pick<SessionPayload, "name" | "avatarUrl">;
 const links = [
-  ["/#tjenester", "services"], ["/pricing", "pricing"], ["/#plattform", "platform"], ["/#prosjekter", "projects"], ["/#demoer", "demos"],
+  ["/#tjenester", "services"], ["/#design", "design"], ["/pricing", "pricing"], ["/#plattform", "platform"], ["/#prosjekter", "projects"], ["/#demoer", "demos"],
   ["/#profilprodukter", "clothing"], ["/#kontakt", "contact"],
 ] as const;
 
@@ -86,7 +86,11 @@ export function MarketingHeader({ variant = "editorial", initialProfile }: {
           {avatar && !imageFailed ? <Image src={avatar} alt="" width={36} height={36} unoptimized onError={() => setImageFailed(true)} /> : initials}
         </span><span className="marketing-profile__name">{name}</span><span aria-hidden="true">↗</span>
       </Link> : <Link href="/login?next=/studio" className="marketing-login">{t("login")} <span aria-hidden="true">↗</span></Link>}
-      <button ref={menuButton} type="button" className="marketing-menu-toggle" aria-expanded={open} aria-controls={menuId} aria-label={open ? t("closeMenu") : t("openMenu")} onClick={() => setOpen(!open)}>{open ? "×" : "☰"}</button>
+      <button ref={menuButton} type="button" className="marketing-menu-toggle" aria-expanded={open} aria-controls={menuId} aria-label={open ? t("closeMenu") : t("openMenu")} onClick={() => setOpen(!open)}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ display: "block", margin: "auto" }}>
+          <path d={open ? "M5 5l14 14M19 5 5 19" : "M3 5h18M3 12h18M3 19h18"} />
+        </svg>
+      </button>
     </div>
   </header>;
 }

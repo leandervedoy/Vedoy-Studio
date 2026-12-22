@@ -1,3 +1,4 @@
+import { designInquiry } from "@/components/studio-design/designs";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const contact="/?need=Prosjektprat&source=comingsoon-home#kontakt";
+const contact=designInquiry("fjord");
 const groups=[
   {title:"Growth",desc:"Kontroll over virksomheten",ids:["growth","crm","booking","calendar","academy","statistics","vedi","avvik","tillitsvalgt"],roadmap:["People","Projects","Insights","Marketing","Automation","PBX","Økonomiintegrasjoner","Rewards"]},
   {title:"Kreativitet",desc:"Fra idé til ferdig resultat",ids:["canvas","omnicart-tycoon"],roadmap:["Stock Media","Collective","Earth","VeDo"]},
@@ -26,7 +27,7 @@ const status:Record<string,string>={live:"Tilgjengelig",beta:"Beta",demo:"Demo",
 const development=[
   ["01","Nettsider","Profesjonelle nettsider og nettbutikker som gjør det enklere å bli funnet og få kunder.","/tjenester/nettsider","Bestill nettside"],
   ["02","Applikasjoner","Mobilapper, webapper og bedriftssystemer, tilpasset måten du arbeider på.","/tjenester/webapper","Bestill app"],
-  ["03","Din egen idé","Automatisering, integrasjoner, interaktive artikler eller noe som ennå ikke finnes.",contact,"Fortell oss om ideen"],
+  ["03","Din egen idé","Automatisering, integrasjoner, interaktive artikler eller noe som ennå ikke finnes.","/?need=Prosjektprat&source=design-fjord#kontakt","Fortell oss om ideen"],
 ];
 const shield=["Sikkerhet","Personvern","Universell utforming","Lovkrav per land","Policyer og avtaler","Lisenser og rettigheter","Overvåking og dokumentasjon"];
 
@@ -48,11 +49,11 @@ const projects = [
 export default function ComingSoonHome(){
  return <main className={s.page} lang="nb">
   <a className={s.skip} href="#innhold">Hopp til innhold</a>
-  <div className={s.preview}><span>VEDØY / FORHÅNDSVISNING</span><Link href="/">Til dagens forside ↗</Link></div>
+  <div className={s.preview}><Link href="/#design">← Alle design</Link><span>VEDØY / FJORD</span></div>
   <header className={s.header}>
-   <Link href="/comingsoon/home" className={s.brand} aria-label="Vedøy Studio"><Image src="/imgs/Logos/Vedoy_Logo_W.png" width={104} height={40} alt="Vedøy" priority/><span>STUDIO</span></Link>
+   <Link href="/" className={s.brand} aria-label="Vedøy Studio"><Image src="/imgs/Logos/Vedoy_Logo_W.png" width={104} height={40} alt="Vedøy" priority/><span>STUDIO</span></Link>
    <nav aria-label="Hovedmeny"><a href="#utvikling">Utvikling</a><a href="#produkter">Produkter</a><a href="#multisite">MultiSite</a><a href="#okosystem">Økosystem</a><a href="#shield">Shield</a><a href="#prosjekter">Prosjekter</a><a href="#insights">Insights</a></nav>
-   <Link className={s.primary} href={contact}>Bestill en samtale ↗</Link>
+   <Link className={s.primary} href="/booking">Bestill en samtale ↗</Link>
   </header>
   <section id="innhold" className={s.hero}>
    <svg className={s.mountains} viewBox="0 0 1440 680" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="preview-sky" x2="0" y2="1"><stop stopColor="#122c36"/><stop offset="1" stopColor="#476961"/></linearGradient></defs><rect width="1440" height="680" fill="url(#preview-sky)"/><circle cx="1110" cy="215" r="140" fill="#d8e5b3" opacity=".1"/><path d="M0 490 165 390 340 440 520 290 685 420 855 265 1030 417 1180 300 1440 440V680H0Z" fill="#36584f"/><path d="M0 555 220 470 410 535 620 411 800 530 1000 380 1230 510 1440 435V680H0Z" fill="#253f3a"/><path d="M0 620 260 550 490 630 710 520 960 610 1190 525 1440 600V680H0Z" fill="#112820"/></svg>
@@ -60,7 +61,7 @@ export default function ComingSoonHome(){
     <p className={s.kicker}>VEDØY STUDIO · DIN DIGITALE SAMARBEIDSPARTNER</p>
     <h1>Enda en app<br/>eller tjeneste?<br/><em>Eller mindre?</em></h1>
     <p className={s.lead}>Din nettside. Din app. Din bedrift. Vi bygger det du trenger og samler løsningene i ett sammenhengende økosystem.</p>
-    <div className={s.actions}><Link className={s.primary} href={contact}>Bygg din løsning ↗</Link><a className={s.secondary} href="#produkter">Ta kontroll med Growth ↓</a></div>
+    <div className={s.actions}><Link className={s.primary} href={contact}>Jeg liker denne stilen ↗</Link><a className={s.secondary} href="#produkter">Ta kontroll med Growth ↓</a></div>
     <p className={s.note}>Start med det du trenger. Voks i ditt eget tempo.</p>
    </div><div className={s.orbit} aria-label="Illustrasjon av Vedøy-økosystemet">
     <svg viewBox="0 0 340 340" aria-hidden="true"><circle cx="170" cy="170" r="158" fill="none" stroke="#cce8b5" strokeDasharray="4 8" opacity=".65"/><circle cx="170" cy="170" r="107" fill="none" stroke="#d4e6d0" opacity=".4"/><path d="M170 62V278M62 170H278M94 94l152 152M94 246 246 94" stroke="#d4e6d0" opacity=".22"/><circle cx="170" cy="170" r="66" fill="#203c31" stroke="#d4e6d0"/></svg>
@@ -110,7 +111,7 @@ export default function ComingSoonHome(){
   <section id="shield" className={s.shield}><div className={s.section}><div className={s.heading}><div><p className={s.kicker}>05 / VEDOY SHIELD</p><h2>Trygghet i<br/>alt vi gjør.</h2></div><p>Shield er vårt felles sikkerhetslag. Vi utvikler det videre for å gi virksomheter bedre oversikt over digitale risikoer, tilgjengelighet og relevante lovkrav.</p></div><div className={s.chips}>{shield.map(x=><span key={x}>◇ {x}</span>)}</div><p className={s.note}>Eksisterende webbeskyttelse er et utgangspunkt. Utvidede kontroller er planlagt; Shield er ikke en juridisk godkjenning eller garanti for etterlevelse.</p></div></section>
   <section id="showcase" className={s.section}><div className={s.heading}><div><p className={s.kicker}>06 / INTERAKTIVE DEMOER</p><h2>Ikke bare se.<br/>Prøv det.</h2></div><p>Prøv en bransjedemo, test booking eller regn på hva manuell administrasjon koster.</p></div><Showcase/><div className={s.projects}><article className={s.card}><h3>Bransjedemoer</h3><p>Se hvordan nettsider kan tilpasses ulike virksomheter.</p><Link href="/yrker">Utforsk demoene ↗</Link></article><article className={s.card}><h3>Test Booking</h3><p>Prøv en eksisterende produktdemo.</p><Link href="/booking">Åpne demo ↗</Link></article></div></section>
   <InsightsPreview />
-  <section className={s.closing}><p className={s.kicker}>07 / KOM I GANG</p><h2>Vi vokser med deg.</h2><p>Start med en idé, en nettside eller ett verktøy. Vi hjelper deg videre.</p><Link className={s.primary} href={contact}>Bestill en samtale ↗</Link></section>
-  <footer className={s.footer}><span>VEDØY STUDIO / BYGG · SAMLE · VOKS</span><Link href="/">Dagens forside</Link><Link href="/pricing">Priser</Link><Link href="/insights">Insights</Link><Link href={contact}>Kontakt</Link></footer>
+  <section className={s.closing}><p className={s.kicker}>07 / KOM I GANG</p><h2>Vi vokser med deg.</h2><p>Start med en idé, en nettside eller ett verktøy. Vi hjelper deg videre.</p><Link className={s.primary} href="/booking">Bestill en samtale ↗</Link></section>
+  <footer className={s.footer}><span>VEDØY STUDIO / BYGG · SAMLE · VOKS</span><Link href="/">Forsiden</Link><Link href="/pricing">Priser</Link><Link href="/insights">Insights</Link><Link href={contact}>Kontakt</Link></footer>
  </main>
 }

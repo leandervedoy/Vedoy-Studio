@@ -1,6 +1,9 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { designs } from "./studio-design/designs";
 import { track } from "@vercel/analytics";
 
 const needs = [
@@ -14,15 +17,15 @@ export function ContactForm() {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
   const [need, setNeed] = useState<string>("Nettside");
-  const [attribution, setAttribution] = useState<Record<string, string>>({});
+  const params = useSearchParams();
+  const design = designs.find(item => params.get("source") === "design-" + item.id);
+  const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "source"];
+  const attribution: Record<string, string> = Object.fromEntries(keys.map(key => [key, params.get(key) || ""]).filter(([, value]) => value));
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
     const selected = params.get("need");
     if (selected && needs.some((item) => item === selected)) setNeed(selected);
-    const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "source"];
-    setAttribution(Object.fromEntries(keys.map((key) => [key, params.get(key) || ""]).filter(([, value]) => value)));
-  }, []);
+  }, [params]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,6 +61,9 @@ export function ContactForm() {
   }
 
   return <form className="contact-form" onSubmit={submit}>
+    {design && <p className="full" role="status" style={{ margin: 0, fontWeight: 600 }}>
+      Valgt stil · {design.name} <Link style={{textDecoration: "underline", marginLeft: 10}} href="/#design">Velg en annen</Link>
+    </p>}
     <label>Navn *<input name="name" required autoComplete="name" maxLength={100} /></label>
     <label>Bedrift<input name="company" autoComplete="organization" maxLength={120} /></label>
     <label>E-post *<input name="email" type="email" required autoComplete="email" maxLength={254} /></label>
