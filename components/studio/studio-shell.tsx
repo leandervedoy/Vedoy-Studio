@@ -14,7 +14,7 @@ type NavSection = { label: string; items: NavItem[] };
 const sections: NavSection[] = [
   {
     label: "Oversikt",
-    items: [{ href: "/studio", icon: "⌂", label: "Dashboard", exact: true }, { href: "/studio/team", icon: "◌", label: "Team" }, { href: "/studio/people", icon: "✦", label: "People & Development" }, { href: "/studio/companies", icon: "✦", label: "Bedriftsoppsett", adminOnly: true }]
+    items: [{ href: "/studio", icon: "⌂", label: "Kontrollsenter", exact: true }, { href: "/studio/operations", icon: "⌁", label: "Driftsoversikt" }, { href: "/studio/team", icon: "◌", label: "Team" }, { href: "/studio/people", icon: "✦", label: "People & Development" }, { href: "/studio/companies", icon: "✦", label: "Bedriftsoppsett", adminOnly: true }]
   },
   {
     label: "Bygg",
@@ -183,7 +183,7 @@ export function StudioShell({
             <i><b style={{ width: "34%" }} /></i>
             <small>34 210 av 100 000 API-kall</small>
           </div>
-          <small className="studio-version">Vedøy Growth · v0.1.0 beta</small>
+          <small className="studio-version">Vedøy Growth · 2.0 beta</small>
         </div>
       </aside>
       {sidebarOpen && <button className="sidebar-backdrop" aria-label="Lukk meny" onClick={() => setSidebarOpen(false)} />}
@@ -191,8 +191,8 @@ export function StudioShell({
         <header className="studio-topbar">
           <button type="button" className="studio-menu-button" onClick={toggleSidebar} aria-label={compactViewport ? (sidebarOpen ? "Lukk meny" : "Åpne meny") : (sidebarCollapsed ? "Utvid meny" : "Gjør meny smalere")} aria-expanded={compactViewport ? sidebarOpen : !sidebarCollapsed}>☰</button>
           <div className="studio-search-wrap">
-            <div className="studio-search"><span>⌕</span><input id="studio-global-search" value={search} onFocus={() => setSearchOpen(true)} onChange={(event) => { setSearch(event.target.value); setSearchOpen(true); }} onKeyDown={(event) => { if (event.key === "Enter" && searchResults[0]) goToResult(searchResults[0].href); }} placeholder="Søk i Studio …" aria-label="Søk i Studio" /><kbd>⌘ K</kbd></div>
-            {searchOpen && <div className="studio-search-results" role="listbox">{searchResults.length ? searchResults.map((item) => <button key={item.href} type="button" onClick={() => goToResult(item.href)}><i>{item.icon}</i><span><strong>{item.label}</strong><small>{item.section}</small></span><b>↵</b></button>) : <p>Ingen treff i Studio.</p>}</div>}
+            <div className="studio-search"><span>⌕</span><input id="studio-global-search" value={search} onFocus={() => setSearchOpen(true)} onChange={(event) => { setSearch(event.target.value); setSearchOpen(true); }} onKeyDown={(event) => { if (event.key === "Enter" && searchResults[0]) goToResult(searchResults[0].locked ? `/studio/locked?module=${encodeURIComponent(searchResults[0].label)}` : searchResults[0].href); }} placeholder="Søk i Studio …" aria-label="Søk i Studio" /><kbd>⌘ K</kbd></div>
+            {searchOpen && <div className="studio-search-results" role="listbox">{searchResults.length ? searchResults.map((item) => <button key={item.href} type="button" onClick={() => goToResult(item.locked ? `/studio/locked?module=${encodeURIComponent(item.label)}` : item.href)}><i>{item.icon}</i><span><strong>{item.label}</strong><small>{item.section}</small></span><b>↵</b></button>) : <p>Ingen treff i Studio.</p>}</div>}
           </div>
           <div className="studio-topbar__actions">
             <NotificationCenter />
