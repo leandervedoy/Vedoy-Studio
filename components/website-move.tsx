@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useLocale } from "next-intl";
 import styles from "./website-move.module.css";
 
@@ -45,6 +45,19 @@ const MoveContext = createContext<{
 
 export function MoveProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<MoveRequest | null>(null);
+
+  // The browser may try to navigate to a fragment before the streamed sections arrive.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash !== "#flytting" && hash !== "#demoer") return;
+    const frame = requestAnimationFrame(() => {
+      if (window.scrollY === 0 && window.location.hash === hash) {
+        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   return <MoveContext.Provider value={{ request, setRequest }}>{children}</MoveContext.Provider>;
 }
 
