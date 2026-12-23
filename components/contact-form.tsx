@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { designs, type DesignId } from "./studio-design/designs";
 import { track } from "@vercel/analytics";
+import { MoveSummary, useMoveRequest } from "./website-move";
 
 const needs = [
   "Nettside", "Nettbutikk", "Webapp", "Vedøy Growth", "IT-hjelp",
@@ -16,13 +17,17 @@ const needs = [
 export function ContactForm({ theme }: { theme?: DesignId } = {}) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
-  const [need, setNeed] = useState<string>("Nettside");
+  const [selectedNeed, setNeed] = useState<string>("Nettside");
+  const move = useMoveRequest();
+  const moveRequest = move?.request;
+  const need = moveRequest?.need ?? selectedNeed;
   const params = useSearchParams();
   const design = designs.find(item => params.get("source") === "design-" + item.id) ?? designs.find(item => item.id === theme);
   const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "source"];
   const attribution: Record<string, string> = Object.fromEntries(keys.map(key => [key, params.get(key) || ""]).filter(([, value]) => value));
 
   if (design) attribution.source = "design-" + design.id;
+  else if (moveRequest) attribution.source = "website-move";
 
   useEffect(() => {
     const selected = params.get("need");
@@ -35,13 +40,23 @@ export function ContactForm({ theme }: { theme?: DesignId } = {}) {
     setState("sending");
     setMessage("");
     const form = event.currentTarget;
+    const fields = new FormData(form);
+    if (moveRequest) {
+      const combined = [moveRequest.note, fields.get("message")].filter(Boolean).join("\n\n");
+      if (combined.length > 3000) {
+        setState("error");
+        setMessage("Kort ned meldingen litt for å få plass til valgene for flytting.");
+        return;
+      }
+      fields.set("message", combined);
+    }
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 15000);
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        body: JSON.stringify(Object.fromEntries(fields)),
         signal: controller.signal,
       });
       const result = await response.json().catch(() => ({})) as { error?: string };
@@ -51,6 +66,7 @@ export function ContactForm({ theme }: { theme?: DesignId } = {}) {
         return;
       }
       form.reset();
+      move?.setRequest(null);
       setState("sent");
       setMessage("Takk! Forespørselen er registrert. Vi tar kontakt for å avklare behov og avtale et passende tidspunkt.");
       try { track("studio_lead_submitted", { service: need, source: attribution.source || "direct" }); } catch { /* analytics must never block a lead */ }
@@ -66,12 +82,16 @@ export function ContactForm({ theme }: { theme?: DesignId } = {}) {
     {design && <p className="full" role="status" style={{ margin: 0, fontWeight: 600 }}>
       Valgt stil · {design.name} <Link style={{textDecoration: "underline", marginLeft: 10}} href="#design">Velg en annen</Link>
     </p>}
+    {moveRequest && <MoveSummary />}
     <label>Navn *<input name="name" required autoComplete="name" maxLength={100} /></label>
     <label>Bedrift<input name="company" autoComplete="organization" maxLength={120} /></label>
     <label>E-post *<input name="email" type="email" required autoComplete="email" maxLength={254} /></label>
     <label>Telefon (valgfritt)<input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
     <label className="full">Hva trenger du?
-      <select name="need" value={need} onChange={(event) => setNeed(event.target.value)}>
+      <select name="need" value={need} onChange={(event) => {
+        if (moveRequest) move.setRequest({ ...moveRequest, need: event.target.value });
+        else setNeed(event.target.value);
+      }}>
         {needs.map((item) => <option key={item} value={item}>{item}</option>)}
       </select>
     </label>

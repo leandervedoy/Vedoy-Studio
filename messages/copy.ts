@@ -1,5 +1,6 @@
 // Norwegian source and reviewed English translation. Customer-authored text is never machine-translated.
 export const copyEntries: [string, string][] = [
+  ["Flytt nettsiden din", "Move your website"],
   ["VEDØY STUDIO · HAUGESUND", "VEDØY STUDIO · HAUGESUND"],
   ["Enda en app", "Another app"],
   ["eller tjeneste?", "or service?"],

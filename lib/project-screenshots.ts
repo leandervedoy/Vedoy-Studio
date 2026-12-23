@@ -87,8 +87,7 @@ export const FEATURED_STUDIO_SCREENSHOTS: readonly StudioScreenshot[] = [
   STUDIO_SCREENSHOTS.hosting,
   STUDIO_SCREENSHOTS.collective,
   STUDIO_SCREENSHOTS.artist,
-  STUDIO_SCREENSHOTS.deliver,
-  STUDIO_SCREENSHOTS.bank
+  STUDIO_SCREENSHOTS.deliver
 ];
 
 export const DELIVER_SCREENSHOTS: readonly StudioScreenshot[] = [

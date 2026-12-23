@@ -44,6 +44,13 @@
 .site .skip:focus-visible {
   top: 1rem;
 }
+.site :global(.hosting-section__actions .editorial-outline) {
+  color: var(--studio-night) !important;
+  border-color: currentColor;
+}
+.site :global(.hosting-section__actions .editorial-outline:hover) {
+  background: #ffffff59;
+}
 .site > :global(.services-section),
 .site > :global(.projects-section),
 .site > :global(.process-section),
