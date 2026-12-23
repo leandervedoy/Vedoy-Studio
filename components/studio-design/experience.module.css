@@ -859,3 +859,6 @@
     justify-content: flex-end;
   }
 }
+
+.page .actions .button { color:var(--bg); }
+.page .gameButtons button svg {display:block;margin:auto}

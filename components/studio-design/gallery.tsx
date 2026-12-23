@@ -4,18 +4,24 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { useLocale } from "next-intl";
-import { designs, designInquiry } from "./designs";
+import { designs, designInquiry, type DesignId } from "./designs";
 import styles from "./gallery.module.css";
 import palette from "./palette.module.css";
 
-export function DesignGallery() {
+export function DesignGallery({ active }: { active?: DesignId }) {
   const en = useLocale() === "en";
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useState(() =>
+    Math.max(
+      0,
+      designs.findIndex((item) => item.id === active),
+    ),
+  );
   const [phone, setPhone] = useState(false);
   const design = designs[selected];
-  const href = "/design/" + design.id;
+  const current = active === design.id;
+  const href = current ? "#toppen" : "/design/" + design.id;
   const device = phone ? (en ? "mobile" : "mobil") : "PC";
-  const open = en ? "Open demo" : "Åpne demo";
+  const open = current ? (en ? "Back to top" : "Til toppen") : en ? "Open demo" : "Åpne demo";
 
   return (
     <section className={styles.gallery} id="design" aria-labelledby="design-title">
@@ -93,7 +99,7 @@ export function DesignGallery() {
                   <path d="M2 14 14 2M3 2h11v11" />
                 </svg>
               </Link>
-              <Link href={designInquiry(design.id)} className={styles.ask} prefetch={false}>
+              <Link href={designInquiry(design.id, active)} className={styles.ask} prefetch={false}>
                 {en ? "I like this style" : "Jeg liker denne stilen"}
               </Link>
             </div>

@@ -39,6 +39,6 @@ export const designs = [
 export type DesignId = (typeof designs)[number]["id"];
 export type Concept = Exclude<DesignId, "fjord" | "panorama">;
 
-export function designInquiry(id: DesignId) {
-  return "/?need=Nettside&source=design-" + id + "#kontakt";
+export function designInquiry(id: DesignId, active?: DesignId) {
+  return (active ? "" : "/") + "?need=Nettside&source=design-" + id + "#kontakt";
 }

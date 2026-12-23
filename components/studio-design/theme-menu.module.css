@@ -108,8 +108,6 @@
 @media (max-width: 1080px) {
   .dock {
     bottom: calc(18px + var(--safe));
-  }
-  .dock[data-home="true"] {
     left: max(18px, env(safe-area-inset-left));
     transform: none;
   }
@@ -130,8 +128,7 @@
   .dock .panel {
     position: absolute;
     bottom: calc(100% + 9px);
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
     display: none;
     width: min(318px, calc(100vw - 38px));
     max-height: calc(100dvh - 100px - var(--safe) - env(safe-area-inset-top));
@@ -139,10 +136,6 @@
     overscroll-behavior: contain;
     border-radius: 21px;
     padding: 9px;
-  }
-  .dock[data-home="true"] .panel {
-    left: 0;
-    transform: none;
   }
   .dock .panel[data-open="true"] {
     display: grid;
@@ -181,8 +174,6 @@
 @media (max-width: 550px) {
   .dock {
     bottom: calc(10px + var(--safe));
-  }
-  .dock[data-home="true"] {
     left: max(10px, env(safe-area-inset-left));
   }
   .dock .trigger {
@@ -209,10 +200,17 @@
   }
 }
 @media (max-width: 1080px) {
-  :global(body:has(input:focus, textarea:focus)) .dock {
+  :global(body:has(input:not([type="range"], [type="checkbox"], [type="radio"]):focus, textarea:focus))
+    .dock {
     display: none;
   }
 }
 :global(html):has(.dock) {
   scroll-padding-bottom: calc(90px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 425px) {
+  .dock[data-home="false"] .trigger strong {
+    display: none;
+  }
 }

@@ -1,0 +1,270 @@
+:global(.studio-site):has(> .site) {
+  overflow: clip;
+}
+.site {
+  --studio-night: #0b211c;
+  --studio-light: #f7f6ef;
+  --studio-button: #d3edaa;
+  --lime: var(--studio-button);
+  --studio-emphasis: #acc8b5;
+}
+.site[data-style="panorama"] {
+  --studio-night: #050605;
+  --studio-light: #f0f0eb;
+  --studio-button: #b9ff39;
+  --studio-emphasis: #a0ae9d;
+}
+.site[data-style="cinematic"] {
+  --studio-night: #090b15;
+  --studio-light: #eef0fa;
+  --studio-button: #bfceff;
+  --studio-emphasis: #adbaea;
+}
+.site[data-style="lab"] {
+  --studio-night: #0d100e;
+  --studio-light: #edf1e6;
+  --studio-button: #c0f388;
+  --studio-emphasis: #bbdd92;
+}
+.site[data-style="nordic"] {
+  --studio-night: #1d3930;
+  --studio-light: #eeeee6;
+  --studio-button: #ece9d5;
+  --studio-emphasis: #d6e2ce;
+}
+.site .skip {
+  position: absolute;
+  left: 1rem;
+  top: -150px;
+  z-index: 50;
+  padding: 10px 16px;
+  background: white;
+  color: #122d20;
+}
+.site .skip:focus-visible {
+  top: 1rem;
+}
+.site > :global(.services-section),
+.site > :global(.projects-section),
+.site > :global(.process-section),
+.site > :global(.contact-section),
+.site > :global(.growth-showcase) {
+  background: var(--studio-night);
+}
+.site > :global(.intro-section),
+.site > :global(.products-section),
+.site > :global(.ecosystem-section) {
+  background: var(--studio-light);
+}
+.site :global(.section-heading-dark) h2 em,
+.site :global(.contact-section) h2 em {
+  color: var(--studio-emphasis);
+}
+.site[data-style="lab"] h2 em {
+  font-family: inherit;
+  font-style: normal;
+}
+.site ~ :global(.editorial-footer) {
+  padding-bottom: calc(94px + env(safe-area-inset-bottom));
+}
+.site ~ :global(.booking-floating-action) {
+  top: auto;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  right: 18px;
+  transform: none;
+  background: #d3edaa;
+  border: 1px solid #23382a;
+  border-radius: 100px;
+  color: #0d1a14;
+  box-shadow: 0 4px 20px #0c211925;
+  font-size: 14px;
+  font-weight: 650;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 16px;
+}
+.site[data-style="cinematic"] ~ :global(.booking-floating-action) {
+  background: #bfceff;
+}
+.site[data-style="nordic"] ~ :global(.booking-floating-action) {
+  background: #eeeee6;
+}
+.site[data-style="panorama"] ~ :global(.booking-floating-action) {
+  background: #b9ff39;
+}
+.site[data-style="lab"] ~ :global(.booking-floating-action) {
+  background: #c0f388;
+}
+.site ~ :global(.booking-floating-action) b {
+  display: none;
+}
+.site ~ :global(.booking-floating-action):is(:hover, :focus-visible) {
+  padding-right: 16px;
+}
+.site ~ :global(.booking-floating-action):focus-visible {
+  outline: 3px solid #a85113;
+  outline-offset: 2px;
+}
+.guide {
+  margin: clamp(28px, 5vw, 64px) auto;
+  max-width: 1480px;
+  color: #172f27;
+  --green: #204737;
+  --muted: #495e54;
+  --line: #bdcbbe;
+}
+.guide details {
+  border-top: 1px solid var(--line);
+  scroll-margin: 20px;
+}
+.guide details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.guide summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-block: 20px;
+  list-style: none;
+  cursor: pointer;
+  font-size: clamp(18px, 2.2vw, 30px);
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.guide summary::-webkit-details-marker {
+  display: none;
+}
+.guide summary::after {
+  content: "+";
+  font-size: 25px;
+  font-weight: 450;
+}
+.guide [open] summary::after {
+  content: "−";
+}
+.guide details[open] {
+  padding-bottom: 28px;
+}
+.guide details > p {
+  max-width: 72ch;
+  line-height: 1.65;
+}
+.guide :is(a, summary):focus-visible {
+  outline: 3px solid #98530e;
+  outline-offset: 3px;
+}
+.guide a {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sectors,
+.guide ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+.sectors a,
+.guide li {
+  border: 1px solid #b9cabc;
+  border-radius: 8px;
+  padding: 12px 16px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.sectors a:hover {
+  background: #dce6dc;
+}
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 298px), 1fr));
+  gap: 16px;
+}
+.catalog > div {
+  background: #ffffff94;
+  border: 1px solid var(--line);
+  padding: 22px;
+  border-radius: 12px;
+}
+.catalog h3 {
+  margin: 0;
+  font-size: 22px;
+}
+.catalog p {
+  font-size: 14px;
+  margin: 8px 0 16px;
+  color: #456054;
+}
+.catalog > div > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 14px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+.catalog p:last-child {
+  margin: 14px 0 0;
+}
+.catalog small {
+  color: #436451;
+}
+@media (max-width: 550px) {
+  .site ~ :global(.booking-floating-action) {
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 10px 13px;
+  }
+  .site ~ :global(.booking-floating-action):is(:hover, :focus-visible) {
+    padding-right: 13px;
+  }
+  .guide .catalog > div {
+    padding: 16px;
+  }
+  .guide article {
+    padding: 14px;
+    min-width: 0;
+  }
+  .guide article > div {
+    min-width: 0;
+  }
+}
+
+.site :global(.section-heading-dark__intro),
+.site :global(.steps-grid) p,
+.site :global(.contact-section) > div > p:not(:first-child),
+.site :global(.contact-form) > small,
+.site :global(.contact-form) label {
+  color: #c5cfc8;
+}
+.site :global(.contact-form) label,
+.site :global(.contact-form) > small {
+  font-size: 14px;
+}
+.site :global(.contact-form) :is(input, textarea, select) {
+  font-size: 16px;
+  min-width: 0;
+  border-color: #73847d;
+}
+.site :global(.contact-form) :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--studio-button);
+  outline-offset: 4px;
+}
+.site :global(.contact-form) textarea::placeholder {
+  color: #aebeb5;
+}
+.site :global(.contact-form) > button {
+  max-width: 100%;
+  white-space: normal;
+}
+@media (max-width: 1080px) {
+  .site:has(input:not([type="range"], [type="checkbox"], [type="radio"]):focus, textarea:focus)
+    ~ :global(.booking-floating-action) {
+    display: none;
+  }
+}

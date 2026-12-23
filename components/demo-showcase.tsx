@@ -49,7 +49,7 @@ export function DemoShowcase() {
               <a href="https://vedoy-bank.vercel.app/" target="_blank" rel="noopener noreferrer" className={styles.primary}>
                 Sjekk ut demoen <span aria-hidden="true">↗</span>
               </a>
-              <Link href="/?need=Webapp&source=bank-demo#kontakt" className={styles.secondary}>
+              <Link href="?need=Webapp&source=bank-demo#kontakt" className={styles.secondary}>
                 Få tilbud på en lignende app
               </Link>
             </div>
@@ -80,7 +80,7 @@ export function DemoShowcase() {
             <p className={styles.previewCredit}>ET KONSEPT AV VEDØY STUDIO · DEMO</p>
           </div>
         </article>
-        <p className={styles.more}>Flere demoer kommer etter hvert. <Link href="/#prosjekter">Se publiserte prosjekter <span aria-hidden="true">↗</span></Link></p>
+        <p className={styles.more}>Flere demoer kommer etter hvert. <Link href="#prosjekter">Se publiserte prosjekter <span aria-hidden="true">↗</span></Link></p>
       </div>
     </section>
   );

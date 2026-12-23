@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import { designs } from "@/components/studio-design/designs";
-import { ThemeMenu } from "@/components/studio-design/theme-menu";
-import { Experience } from "@/components/studio-design/experience";
-import Fjord from "@/app/comingsoon/home/page";
+import { StudioHome } from "@/app/(marketing)/studio-home";
+import MarketingLayout from "@/app/(marketing)/layout";
 
 type Props = { params: Promise<{ stil: string }> };
 
@@ -25,11 +24,9 @@ export async function generateMetadata(props: Props) {
 
 export default async function DesignDemo(props: Props) {
   const { id } = await getStyle(props);
-  if (id === "fjord") return <Fjord />;
   return (
-    <>
-      <Experience concept={id} />
-      <ThemeMenu active={id} />
-    </>
+    <MarketingLayout>
+      <StudioHome theme={id} />
+    </MarketingLayout>
   );
 }

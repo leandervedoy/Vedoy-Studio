@@ -53,6 +53,7 @@ export function ThemeMenu({ active }: { active?: DesignId }) {
         ref={trigger}
         className={s.trigger}
         aria-expanded={open}
+        aria-label={selected ? title + " · " + selected.name : title}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
       >

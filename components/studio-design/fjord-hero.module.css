@@ -19,7 +19,7 @@
   font-weight: 500;
 }
 .masthead :global(.marketing-login) {
-  background: #d3edaa;
+  background: var(--studio-button, #d3edaa);
   color: #13291f;
   border-radius: 8px;
 }
@@ -221,43 +221,6 @@
 .orbit a:is(:hover, :focus-visible) span {
   color: inherit;
 }
-.masthead .skip {
-  position: absolute;
-  left: 1rem;
-  top: -150px;
-  padding: 10px 16px;
-  background: #fff;
-  color: #11291e;
-  z-index: 20;
-}
-.skip:focus-visible {
-  top: 1rem;
-}
-.masthead ~ :global(.booking-floating-action) {
-  top: auto;
-  bottom: calc(18px + env(safe-area-inset-bottom));
-  right: 18px;
-  transform: none;
-  background: #d3edaa;
-  border: 1px solid #23382a;
-  border-radius: 100px;
-  box-shadow: 0 4px 20px #0c211925;
-  font-size: 14px;
-  font-weight: 650;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 16px;
-}
-.masthead ~ :global(.booking-floating-action) b {
-  display: none;
-}
-.masthead ~ :global(.editorial-footer),
-.panorama ~ :global(.editorial-footer) {
-  padding-bottom: calc(94px + env(safe-area-inset-bottom));
-}
-.panorama ~ :global(.booking-floating-action) {
-  display: none;
-}
 @media (min-width: 1101px) and (max-width: 1330px) {
   .masthead :global(.marketing-navigation),
   .panorama :global(.marketing-navigation) {
@@ -337,11 +300,6 @@
   .masthead :global(.marketing-profile__name) {
     max-width: 48px;
   }
-  .masthead ~ :global(.booking-floating-action) {
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    right: 10px;
-    padding: 12px 15px;
-  }
 }
 @media (max-width: 365px) {
   .masthead :global(.marketing-login) span,
@@ -405,4 +363,16 @@
   .panorama :global(.hero-copy) {
     padding-block: 70px 140px;
   }
+}
+
+[data-style="cinematic"] .masthead,
+[data-style="lab"] .masthead,
+[data-style="nordic"] .masthead {
+  background: var(--studio-night);
+}
+[data-style="nordic"] .masthead :global(.marketing-login) {
+  border-radius: 999px;
+}
+[data-style="lab"] .masthead :global(.marketing-login) {
+  border-radius: 2px;
 }

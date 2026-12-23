@@ -58,3 +58,6 @@
     grid-template-columns: 1fr;
   }
 }
+
+.page.cover { min-height: 0; }
+.cover .hero a.primary { color: #14251a; }

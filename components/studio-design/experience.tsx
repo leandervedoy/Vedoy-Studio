@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { designInquiry, type Concept } from "./designs";
+import { type Concept } from "./designs";
 import { ConceptArt } from "./concept-art";
 import s from "./experience.module.css";
 const versions = {
@@ -49,31 +49,8 @@ const chapters = [
   {
     title: "Innovasjon",
     text: "Nye idéer, eksperimenter og bedre måter å løse problemer på.",
-    href: "/#design",
+    href: "#design",
     icon: "✳",
-  },
-];
-const products = [
-  {
-    title: "Vedøy Growth",
-    text: "Bedriftsplattform for kunder, booking og drift.",
-    href: "/tjenester/vedoy-growth",
-    icon: "✦",
-    status: "Beta",
-  },
-  {
-    title: "Vedøy Infinite Canvas",
-    text: "Et arbeidsrom for idéer og samarbeid.",
-    href: "https://vedoy-canvas.vercel.app/",
-    icon: "▦",
-    status: "Beta",
-  },
-  {
-    title: "Vedøy Hosting",
-    text: "Infrastruktur for nettsider, apper og API-er.",
-    href: "/tjenester/hosting-og-domene#konfigurer-hosting",
-    icon: "△",
-    status: "Tilgjengelig",
   },
 ];
 const stops = ["Utvikling", "Design", "Innovasjon", "Fremtiden"];
@@ -327,13 +304,43 @@ function Journey({ concept }: { concept: Concept }) {
               <span>A / D · ← / → · Mellomrom for hopp</span>
               <div className={s.gameButtons}>
                 <button onClick={() => move(-0.05)} aria-label="Gå til venstre">
-                  ←
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                  >
+                    <path d="M16 10H4m5-5-5 5 5 5" />
+                  </svg>
                 </button>
                 <button onClick={jump} disabled={lessMotion} aria-label="Hopp">
-                  ↑
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                  >
+                    <path d="M10 16V4m-5 5 5-5 5 5" />
+                  </svg>
                 </button>
                 <button onClick={() => move(0.05)} aria-label="Gå til høyre">
-                  →
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                  >
+                    <path d="M4 10h12m-5-5 5 5-5 5" />
+                  </svg>
                 </button>
                 <a className={s.quiet} href="#tjenester">
                   Hopp over
@@ -366,7 +373,6 @@ function Journey({ concept }: { concept: Concept }) {
 
 export function Experience({ concept }: { concept: Concept }) {
   const v = versions[concept];
-  const contact = designInquiry(concept);
   function spotlight(e: PointerEvent<HTMLElement>) {
     if (e.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -374,27 +380,8 @@ export function Experience({ concept }: { concept: Concept }) {
     e.currentTarget.style.setProperty("--py", e.clientY - r.top + "px");
   }
   return (
-    <main className={s.page + " " + s[concept]} lang="nb">
-      <a className={s.skip} href="#tjenester">
-        Hopp til innhold
-      </a>
-      <header className={s.topbar}>
-        <div className={s.shell + " " + s.nav}>
-          <Link href="/" className={s.brand}>
-            <b>VEDØY</b>
-            <span>STUDIO</span>
-          </Link>
-          <nav className={s.navLinks} aria-label="Meny">
-            <a href="#tjenester">Tjenester</a>
-            <a href="#produkter">Produkter</a>
-            <Link href="/#design">Alle design</Link>
-          </nav>
-          <Link className={s.button} href={contact}>
-            Jeg liker denne stilen ↗
-          </Link>
-        </div>
-      </header>
-      <section className={s.hero} onPointerMove={spotlight}>
+    <div className={s.page + " " + s[concept]} lang="nb">
+      <section id="innhold" className={s.hero} onPointerMove={spotlight}>
         <ConceptArt concept={concept} />
         <div className={s.shell + " " + s.heroInner}>
           <div>
@@ -412,13 +399,13 @@ export function Experience({ concept }: { concept: Concept }) {
             <a href="#journey" className={s.button}>
               Utforsk Vedøy ↓
             </a>
-            <Link className={s.quiet} href="/#design">
-              Alle design ↗
+            <Link className={s.quiet} href="#kontakt">
+              Jeg liker denne stilen
             </Link>
           </div>
           <div className={s.heroCards}>
             {chapters.map((c, i) => (
-              <Link key={c.title} href={c.href}>
+              <Link key={c.title} href={c.href} title={c.text}>
                 <small>0{i + 1}</small>
                 <strong>
                   {c.title} <span aria-hidden="true">{c.icon}</span>
@@ -432,73 +419,6 @@ export function Experience({ concept }: { concept: Concept }) {
         </div>
       </section>
       <Journey concept={concept} />
-      <section className={s.section} id="tjenester">
-        <div className={s.shell}>
-          <div className={s.heading}>
-            <div>
-              <p className={s.kicker}>02 / WHAT WE DO</p>
-              <h2>Fra idé til opplevelse.</h2>
-            </div>
-            <p>
-              Utvikling, design og innovasjon — sammen for å skape digitale løsninger som folk ønsker å
-              bruke.
-            </p>
-          </div>
-          <div className={s.cards}>
-            {chapters.map((c, i) => (
-              <Link key={c.title} className={s.card} href={c.href}>
-                <small>
-                  0{i + 1} / {c.icon}
-                </small>
-                <h3>{c.title}</h3>
-                <p>{c.text}</p>
-                <span className={s.arrow}>Utforsk ↗</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className={s.section} id="produkter">
-        <div className={s.shell}>
-          <div className={s.heading}>
-            <div>
-              <p className={s.kicker}>03 / WHAT WE BUILD</p>
-              <h2>Enda en app eller tjeneste? Eller mindre?</h2>
-            </div>
-            <p>Vi utvikler et økosystem av løsninger som kan brukes hver for seg og sammen.</p>
-          </div>
-          <div className={s.cards}>
-            {products.map((p) => (
-              <Link key={p.title} className={s.card} href={p.href}>
-                <div className={s.art} aria-hidden="true">
-                  <span>{p.icon}</span>
-                </div>
-                <span className={s.status}>{p.status}</span>
-                <h3>{p.title}</h3>
-                <p>{p.text}</p>
-                <span className={s.arrow}>Utforsk ↗</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className={s.section + " " + s.cta}>
-        <div className={s.shell + " " + s.heading}>
-          <div>
-            <p className={s.kicker}>04 / LET'S BUILD TOGETHER</p>
-            <h2>Din idé. Vår teknologi.</h2>
-          </div>
-          <Link className={s.button} href={contact}>
-            Velg denne stilen ↗
-          </Link>
-        </div>
-      </section>
-
-      <footer className={s.shell + " " + s.footer}>
-        <span>© Vedøy Studio · Designforhåndsvisning</span>
-        <Link href="/#design">Se alternativer</Link>
-        <Link href="/">Til forsiden ↗</Link>
-      </footer>
-    </main>
+    </div>
   );
 }

@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { designs } from "./studio-design/designs";
+import { designs, type DesignId } from "./studio-design/designs";
 import { track } from "@vercel/analytics";
 
 const needs = [
@@ -13,14 +13,16 @@ const needs = [
   "Musiker og artist", "Kunstner og merch", "Prosjektprat",
 ] as const;
 
-export function ContactForm() {
+export function ContactForm({ theme }: { theme?: DesignId } = {}) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
   const [need, setNeed] = useState<string>("Nettside");
   const params = useSearchParams();
-  const design = designs.find(item => params.get("source") === "design-" + item.id);
+  const design = designs.find(item => params.get("source") === "design-" + item.id) ?? designs.find(item => item.id === theme);
   const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "source"];
   const attribution: Record<string, string> = Object.fromEntries(keys.map(key => [key, params.get(key) || ""]).filter(([, value]) => value));
+
+  if (design) attribution.source = "design-" + design.id;
 
   useEffect(() => {
     const selected = params.get("need");
@@ -62,7 +64,7 @@ export function ContactForm() {
 
   return <form className="contact-form" onSubmit={submit}>
     {design && <p className="full" role="status" style={{ margin: 0, fontWeight: 600 }}>
-      Valgt stil · {design.name} <Link style={{textDecoration: "underline", marginLeft: 10}} href="/#design">Velg en annen</Link>
+      Valgt stil · {design.name} <Link style={{textDecoration: "underline", marginLeft: 10}} href="#design">Velg en annen</Link>
     </p>}
     <label>Navn *<input name="name" required autoComplete="name" maxLength={100} /></label>
     <label>Bedrift<input name="company" autoComplete="organization" maxLength={120} /></label>
