@@ -1,0 +1,218 @@
+.dock {
+  --dock-base: rgb(13 34 29 / 96%);
+  --dock-accent: #d3edaa;
+  --dock-edge: rgba(255, 255, 255, 0.24);
+  --safe: env(safe-area-inset-bottom, 0px);
+  position: fixed;
+  bottom: calc(14px + var(--safe));
+  z-index: 79;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  color: #f8faf4;
+  font:
+    600 14px/1.2 system-ui,
+    sans-serif;
+  letter-spacing: -0.015em;
+  text-align: left;
+}
+.dock[data-theme="cinematic"] {
+  --dock-base: rgb(14 19 37 / 96%);
+  --dock-accent: #bfceff;
+}
+.dock[data-theme="nordic"] {
+  --dock-base: rgb(29 55 47 / 96%);
+  --dock-accent: #f1efe2;
+}
+.dock[data-theme="panorama"] {
+  --dock-base: rgb(11 16 12 / 96%);
+  --dock-accent: #b9ff39;
+}
+.dock[data-theme="lab"] {
+  --dock-base: rgb(11 16 12 / 96%);
+  --dock-accent: #c0f388;
+}
+.dock .trigger,
+.dock .panel {
+  background: var(--dock-base);
+  border: 1px solid var(--dock-edge);
+  border-radius: 100px;
+  box-shadow:
+    0 5px 22px #03161036,
+    0 2px 6px #0316101f;
+  backdrop-filter: blur(16px);
+}
+.dock .panel {
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  gap: 3px;
+}
+.dock a,
+.dock .trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 100px;
+  padding: 8px 14px;
+  white-space: nowrap;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.dock i {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid #ffffff70;
+  background: linear-gradient(115deg, var(--one) 35%, var(--two) 35% 63%, var(--three) 63%);
+}
+.dock .home {
+  padding: 0;
+  width: 44px;
+}
+.dock .caption {
+  padding: 0 10px 0 13px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #d6e2dc;
+}
+.dock a:hover {
+  background: #ffffff20;
+}
+.dock a[aria-current] {
+  background: var(--dock-accent);
+  color: #0f211b;
+  font-weight: 700;
+}
+.dock a[aria-current] i {
+  border-color: #1728254d;
+}
+.dock :is(a, button):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #13251b;
+}
+.dock .trigger,
+.home span,
+.dock img,
+.check {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .dock {
+    bottom: calc(18px + var(--safe));
+  }
+  .dock[data-home="true"] {
+    left: max(18px, env(safe-area-inset-left));
+    transform: none;
+  }
+  .dock .trigger {
+    display: flex;
+    min-height: 46px;
+    padding-inline: 16px;
+  }
+  .trigger strong {
+    padding-left: 10px;
+    border-left: 1px solid var(--dock-edge);
+    color: var(--dock-accent);
+    font-size: 13px;
+  }
+  .trigger[aria-expanded="true"] .arrow {
+    transform: rotate(180deg);
+  }
+  .dock .panel {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    width: min(318px, calc(100vw - 38px));
+    max-height: calc(100dvh - 100px - var(--safe) - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 21px;
+    padding: 9px;
+  }
+  .dock[data-home="true"] .panel {
+    left: 0;
+    transform: none;
+  }
+  .dock .panel[data-open="true"] {
+    display: grid;
+  }
+  .dock a,
+  .dock .home {
+    width: 100%;
+    border-radius: 12px;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 7px 10px;
+    font-size: 15px;
+  }
+  .dock .home svg {
+    width: 64px;
+  }
+  .dock a i,
+  .dock .caption {
+    display: none;
+  }
+  .dock img,
+  .home span,
+  .check {
+    display: block;
+  }
+  .dock img {
+    width: 64px;
+    height: 40px;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px #ffffff2b;
+  }
+  .check {
+    margin-left: auto;
+  }
+}
+@media (max-width: 550px) {
+  .dock {
+    bottom: calc(10px + var(--safe));
+  }
+  .dock[data-home="true"] {
+    left: max(10px, env(safe-area-inset-left));
+  }
+  .dock .trigger {
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .dock .trigger {
+    gap: 6px;
+    font-size: 13px;
+    padding-inline: 11px;
+  }
+}
+@media (max-height: 510px) and (max-width: 1080px) {
+  .dock img {
+    width: 48px;
+    height: 30px;
+  }
+  .dock .home svg {
+    width: 48px;
+  }
+  .dock .panel {
+    gap: 0;
+  }
+}
+@media (max-width: 1080px) {
+  :global(body:has(input:focus, textarea:focus)) .dock {
+    display: none;
+  }
+}
+:global(html):has(.dock) {
+  scroll-padding-bottom: calc(90px + env(safe-area-inset-bottom));
+}

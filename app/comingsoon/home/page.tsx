@@ -1,3 +1,4 @@
+import { ThemeMenu } from "@/components/studio-design/theme-menu";
 import { designInquiry } from "@/components/studio-design/designs";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -113,5 +114,6 @@ export default function ComingSoonHome(){
   <InsightsPreview />
   <section className={s.closing}><p className={s.kicker}>07 / KOM I GANG</p><h2>Vi vokser med deg.</h2><p>Start med en idé, en nettside eller ett verktøy. Vi hjelper deg videre.</p><Link className={s.primary} href="/booking">Bestill en samtale ↗</Link></section>
   <footer className={s.footer}><span>VEDØY STUDIO / BYGG · SAMLE · VOKS</span><Link href="/">Forsiden</Link><Link href="/pricing">Priser</Link><Link href="/insights">Insights</Link><Link href={contact}>Kontakt</Link></footer>
+  <ThemeMenu active="fjord" />
  </main>
 }

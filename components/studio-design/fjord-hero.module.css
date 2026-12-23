@@ -235,7 +235,7 @@
 }
 .masthead ~ :global(.booking-floating-action) {
   top: auto;
-  bottom: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
   right: 18px;
   transform: none;
   background: #d3edaa;
@@ -250,6 +250,10 @@
 }
 .masthead ~ :global(.booking-floating-action) b {
   display: none;
+}
+.masthead ~ :global(.editorial-footer),
+.panorama ~ :global(.editorial-footer) {
+  padding-bottom: calc(94px + env(safe-area-inset-bottom));
 }
 .panorama ~ :global(.booking-floating-action) {
   display: none;
@@ -334,7 +338,7 @@
     max-width: 48px;
   }
   .masthead ~ :global(.booking-floating-action) {
-    bottom: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
     right: 10px;
     padding: 12px 15px;
   }

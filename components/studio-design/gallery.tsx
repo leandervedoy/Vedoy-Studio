@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useLocale } from "next-intl";
 import { designs, designInquiry } from "./designs";
 import styles from "./gallery.module.css";
+import palette from "./palette.module.css";
 
 export function DesignGallery() {
   const en = useLocale() === "en";
@@ -52,7 +53,7 @@ export function DesignGallery() {
               >
                 <span aria-hidden="true">0{index + 1}</span>
                 {item.name}
-                <i className={styles[item.id]} aria-hidden="true" />
+                <i className={palette[item.id]} aria-hidden="true" />
               </button>
             ))}
           </div>

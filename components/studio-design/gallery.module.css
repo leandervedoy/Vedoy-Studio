@@ -127,31 +127,6 @@
   background: linear-gradient(110deg, var(--one) 0 40%, var(--two) 40% 70%, var(--three) 70%);
   border: 1px solid #12271917;
 }
-.fjord {
-  --one: #0e302d;
-  --two: #558375;
-  --three: #d3edaa;
-}
-.panorama {
-  --one: #100f11;
-  --two: #888e86;
-  --three: #b9ff39;
-}
-.cinematic {
-  --one: #101522;
-  --two: #435593;
-  --three: #c0cfff;
-}
-.nordic {
-  --one: #2e5241;
-  --two: #99b095;
-  --three: #eeeee5;
-}
-.lab {
-  --one: #090e09;
-  --two: #327830;
-  --three: #c0f388;
-}
 .stage {
   grid-column: 2;
   grid-row: 1/3;
