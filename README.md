@@ -326,3 +326,8 @@ Run typecheck, build and authenticated integration tests against an isolated dat
 - `app/monetize/advertize/priser/`: illustrative publisher payouts, not live rates.
 
 The SDK uses the existing sandboxed iframe and allowlisted origins. It does not automatically inject placements, verify domains, establish consent, or count billable impressions. WordPress and Shopify instructions use embeds, not dedicated plugins. React integration uses JSX, not a published npm package. VedoyScript adapter remains planned. Test on an isolated deployment before release.
+
+
+## Oppgaver og arbeidsprosjekter
+
+Growth har en egen arbeidsflate på `/studio/tasks` for interne arbeidsprosjekter og oppgaver. Denne er adskilt fra hostingprosjektlisten på `/studio/projects`. På en eksisterende database kjører du `npm run db:migrate:tasks`; nye databaser får tabellene fra `data/schema.sql`. Oppgavemodulen bruker virksomhetens serverbaserte datalag og RLS, og egendefinerte oppgavetagger kan gjenbrukes.
